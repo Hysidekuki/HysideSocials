@@ -44,13 +44,13 @@
     pointer-events: none;
   }
 
-  /* FŐ KÁRTYA */
+  /* FŐ KÁRTYA - Nagyobb belső margó */
   .card {
     width: 100%; max-width: 380px;
     background: rgba(10, 10, 15, 0.5);
     border: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-    border-radius: 24px; padding: 32px 28px 28px;
+    border-radius: 24px; padding: 40px 32px 32px;
     text-align: center;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     position: relative; z-index: 1;
@@ -63,7 +63,7 @@
 
   /* PROFILKÉP */
   .avatar-container {
-    width: 96px; height: 96px; margin: 0 auto 16px;
+    width: 96px; height: 96px; margin: 0 auto 20px;
     border-radius: 50%; padding: 6px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -80,13 +80,17 @@
     background-color: #0066cc; cursor: var(--custom-cursor) !important;
   }
 
-  h1, p, div { cursor: var(--custom-cursor) !important; }
+  h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); cursor: var(--custom-cursor) !important;}
+  .subtitle { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 400; margin-bottom: 24px; letter-spacing: 0.5px; cursor: var(--custom-cursor) !important;}
+  
+  /* Elválasztó vonal */
+  .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); margin-bottom: 24px; }
 
   /* LINK GOMBOK */
-  .links { display: flex; flex-direction: column; gap: 12px; }
+  .links { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
   .link-btn {
     display: flex; align-items: center; justify-content: center; gap: 12px;
-    padding: 14px 20px; border-radius: 12px; text-decoration: none; color: #fff;
+    padding: 16px 20px; border-radius: 12px; text-decoration: none; color: #fff;
     font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -105,7 +109,7 @@
   .link-btn .icon svg { width: 100%; height: 100%; fill: #fff; }
 
   /* ALSÓ RÉSZ */
-  .footer-container { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .footer-container { display: flex; flex-direction: column; gap: 20px; align-items: center; }
 
   /* IDŐ ÉS IDŐJÁRÁS SOR */
   .status-row {
@@ -119,6 +123,7 @@
   .local-time {
     font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1px;
     font-weight: 600; display: flex; align-items: center; gap: 6px; text-transform: uppercase;
+    cursor: var(--custom-cursor) !important;
   }
   
   .local-time span { color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
@@ -126,6 +131,7 @@
   .weather-info {
     font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.5px;
     font-weight: 600; display: flex; align-items: center; gap: 4px; text-transform: uppercase;
+    cursor: var(--custom-cursor) !important;
   }
 
   .weather-info span.city { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
@@ -255,6 +261,7 @@
     <h1>hylside</h1>
     <p class="subtitle">Not of This Earth 🌍</p>
 
+    <!-- ÚJ elválasztó vonal -->
     <div class="divider"></div>
 
     <div class="links">
@@ -326,7 +333,7 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // --- IDŐJÁRÁS ÉS HELYZET (GEOLOKÁCIÓ) ---
+    // --- IDŐJÁRÁS ÉS HELYZET ---
     function getWeatherCondition(code) {
       if (code === 0) return "Tiszta idő";
       if (code === 1 || code === 2 || code === 3) return "Felhős";
@@ -341,7 +348,6 @@
 
     async function fetchWeatherAndCity(lat, lon) {
       try {
-        // 1. Időjárás lekérése
         const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
         const weatherData = await weatherRes.json();
         const temp = Math.round(weatherData.current_weather.temperature);
@@ -350,11 +356,9 @@
         document.getElementById('weather').textContent = `${temp}°C`;
         document.getElementById('condition').textContent = `· ${getWeatherCondition(weatherCode)}`;
 
-        // 2. Városnév lekérése (OpenStreetMap Nominatim API)
         const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`);
         const geoData = await geoRes.json();
         
-        // Megpróbáljuk kinyerni a várost, falut vagy megyét
         const city = geoData.address.city || geoData.address.town || geoData.address.village || geoData.address.county || "Ismeretlen hely";
         document.getElementById('city').textContent = city;
 
@@ -365,25 +369,21 @@
       }
     }
 
-    // Indításkor kérjük a látogató helyzetét
     window.addEventListener('load', () => {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            // Ha megadta az engedélyt, ezeket a koordinátákat használjuk
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
             fetchWeatherAndCity(lat, lon);
           },
           (error) => {
-            // Ha nem adta meg az engedélyt, vagy hiba van, visszaállunk Budapestre
-            console.warn("Helymeghatározás megtagadva vagy hiba történt. Visszaállás Budapestre.");
+            console.warn("Helymeghatározás megtagadva. Visszaállás Budapestre.");
             document.getElementById('city').textContent = "Budapest";
             fetchWeatherAndCity(47.4979, 19.0402);
           }
         );
       } else {
-        // Ha a böngésző nem támogatja
         document.getElementById('city').textContent = "Budapest";
         fetchWeatherAndCity(47.4979, 19.0402);
       }
