@@ -177,33 +177,84 @@
 
   .footer { font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-top: 8px; }
 
-  /* --- DISCORD WIDGET --- */
+  /* --- FELDOBOTT DISCORD WIDGET --- */
   .discord-widget {
-    width: 100%; background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
-    padding: 14px 16px; margin-top: 16px;
-    display: flex; flex-direction: column; gap: 10px;
+    width: 100%; 
+    background: linear-gradient(145deg, rgba(30, 30, 38, 0.6), rgba(15, 15, 20, 0.7));
+    border: 1px solid rgba(88, 101, 242, 0.3);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 16px;
+    display: flex; 
+    flex-direction: column; 
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
   }
+
+  .discord-widget:hover {
+    border-color: rgba(88, 101, 242, 0.6);
+    box-shadow: 0 10px 30px rgba(88, 101, 242, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  /* FEJLÉC ÉS GOMB */
   .discord-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.7);
+    width: 100%;
+  }
+
+  .discord-header-left {
     display: flex; align-items: center; gap: 8px;
-    font-size: 11px; font-weight: 600; letter-spacing: 1px;
-    text-transform: uppercase; color: rgba(255, 255, 255, 0.6);
   }
-  .discord-icon { width: 16px; height: 16px; fill: #5865F2; }
-  .discord-content { display: flex; align-items: center; gap: 12px; }
+
+  .discord-icon { 
+    width: 16px; height: 16px; 
+    fill: #5865F2; 
+    filter: drop-shadow(0 0 5px rgba(88, 101, 242, 0.6));
+  }
+
+  /* ADD GOMB (jobb felső sarok) */
+  .add-friend-btn {
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px; color: #fff;
+    font-size: 10px; font-weight: 600; letter-spacing: 1px;
+    text-decoration: none; transition: all 0.3s ease;
+    cursor: var(--custom-cursor-pointer) !important;
+  }
+
+  .add-friend-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+  }
+
+  .discord-content { display: flex; align-items: center; gap: 14px; }
+
   .discord-avatar {
-    width: 40px; height: 40px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: #202225; position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    padding: 2px;
   }
+
+  .discord-avatar img { border-radius: 50%; object-fit: cover; }
+
   .discord-status-dot {
-    position: absolute; bottom: -2px; right: -2px;
-    width: 12px; height: 12px; border-radius: 50%;
-    border: 2px solid #0a0a0f;
+    position: absolute; bottom: 0px; right: 0px;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 3px solid #121218;
   }
-  .discord-info { display: flex; flex-direction: column; text-align: left; }
-  .discord-username { font-size: 14px; font-weight: 600; color: #fff; }
-  .discord-activity { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
-  .discord-loading { font-size: 12px; color: rgba(255, 255, 255, 0.4); }
+
+  .discord-info { display: flex; flex-direction: column; text-align: left; gap: 4px; }
+  .discord-username { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+  .discord-activity { font-size: 13px; color: rgba(255, 255, 255, 0.5); font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .discord-loading { font-size: 12px; color: rgba(255, 255, 255, 0.4); font-style: italic; }
 
   /* HÁTTÉR VÁLTÓ GOMB */
   .bg-toggle-wrapper {
@@ -326,8 +377,14 @@
     <!-- DISCORD WIDGET -->
     <div class="discord-widget" id="discord-widget">
         <div class="discord-header">
-            <svg class="discord-icon" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-            <span>Discord</span>
+            <div class="discord-header-left">
+                <svg class="discord-icon" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                <span>Discord</span>
+            </div>
+            <!-- ADD GOMB A JOBB FELSŐ SAROKBAN -->
+            <a href="https://discord.com/users/939688591381135401" target="_blank" class="add-friend-btn">
+                Add
+            </a>
         </div>
         <div class="discord-content" id="discord-content">
             <div class="discord-loading">Loading...</div>
@@ -441,13 +498,11 @@
                 offline: '#80848E'
             };
 
-            // ANGOL STÁTUSZ SZÖVEGEK
             let activityText = 'Online';
             if (status === 'offline') activityText = 'Offline';
             else if (status === 'idle') activityText = 'Idle';
             else if (status === 'dnd') activityText = 'Do Not Disturb';
             
-            // Ha zenét hallgat, vagy játszik, azt írjuk ki
             if (data.listening_to_spotify) {
                 activityText = `🎵 ${data.spotify.song} - ${data.spotify.artist}`;
             } else if (data.activities && data.activities.length > 0) {
@@ -458,7 +513,7 @@
             document.getElementById('discord-content').innerHTML = `
                 <div class="discord-avatar">
                     <img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;" alt="Discord">
-                    <div class="discord-status-dot" style="background-color:${statusColors[status] || '#80848E'}"></div>
+                    <div class="discord-status-dot" style="background-color:${statusColors[status] || '#80848E'}; box-shadow: 0 0 8px ${statusColors[status] || '#80848E'};"></div>
                 </div>
                 <div class="discord-info">
                     <span class="discord-username">${user.global_name || user.username}</span>
