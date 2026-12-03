@@ -18,6 +18,7 @@
     font-family: 'Inter', sans-serif;
     color: #fff;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -29,7 +30,7 @@
   body:active { cursor: var(--custom-cursor); }
   a, button, input { cursor: var(--custom-cursor-pointer) !important; }
 
-  /* --- HÁTTÉR VIDEÓK --- */
+  /* HÁTTÉR VIDEÓK */
   .video-container {
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
     z-index: -2; overflow: hidden; background-color: #000;
@@ -41,10 +42,7 @@
     pointer-events: none;
   }
 
-  /* Az aktív videó mindig látszik */
-  .bg-video.active {
-    opacity: 0.6; 
-  }
+  .bg-video.active { opacity: 0.6; }
 
   .video-overlay {
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
@@ -53,7 +51,7 @@
     pointer-events: none;
   }
 
-  /* FŐ KÁRTYA ÉS TÖBBI ELEM (Változatlan) */
+  /* FŐ KÁRTYA */
   .card {
     width: 100%; max-width: 380px;
     background: rgba(10, 10, 15, 0.5);
@@ -168,12 +166,17 @@
 
   .footer { font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-top: 8px; }
 
-  /* --- ÚJ: HÁTTÉR VÁLTÓ GOMB --- */
+  /* --- ÚJ: HÁTTÉR VÁLTÓ GOMB (KÖZÉPEN, A KÁRTYA ALATT) --- */
+  .bg-toggle-wrapper {
+    position: relative;
+    margin-top: 24px; /* Távolság a kártyától */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
   .bg-toggle-btn {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 10;
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -192,6 +195,7 @@
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.3);
     transform: scale(1.05) rotate(15deg);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
   }
 
   .bg-toggle-btn svg {
@@ -199,28 +203,38 @@
     height: 22px;
     fill: currentColor;
   }
+
+  /* Tippszöveg (ami hover-re jelenik meg) */
+  .bg-toggle-text {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .bg-toggle-wrapper:hover .bg-toggle-text {
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
 
   <!-- KÉT HÁTTÉR VIDEÓ -->
   <div class="video-container">
-    <!-- 1. Videó (Alap) -->
     <video autoplay loop muted playsinline class="bg-video active" id="bg-video-1">
       <source src="playboycarti.mp4" type="video/mp4">
     </video>
-    <!-- 2. Videó (Váltás) -->
     <video loop muted playsinline class="bg-video" id="bg-video-2">
       <source src="hatter2.mp4" type="video/mp4">
     </video>
   </div>
   <div class="video-overlay"></div>
 
-  <!-- ÚJ: Váltó gomb a jobb felső sarokban -->
-  <button class="bg-toggle-btn" id="bg-toggle" title="Háttér váltása">
-    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
-  </button>
-
+  <!-- A KÁRTYA -->
   <div class="card">
     <div class="avatar-container">
       <img src="macko.jpg" alt="hylside pfp" class="avatar-img">
@@ -286,6 +300,14 @@
 
       <div class="footer">✦ premium links ✦</div>
     </div>
+  </div>
+
+  <!-- ÚJ: HÁTTÉR VÁLTÓ GOMB (KÖZÉPEN, A KÁRTYA ALATT) -->
+  <div class="bg-toggle-wrapper">
+    <button class="bg-toggle-btn" id="bg-toggle" title="Háttér váltása">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
+    </button>
+    <div class="bg-toggle-text">Háttér váltása</div>
   </div>
 
   <script>
@@ -361,14 +383,13 @@
     const video2 = document.getElementById('bg-video-2');
     const bgToggle = document.getElementById('bg-toggle');
     
-    let activeVideo = video1; // Alapból az első megy
-    let isMuted = true; // Alapból némák vagyunk
+    let activeVideo = video1;
+    let isMuted = true; 
     let previousVolume = 0.5;
 
     video1.volume = 0.5;
     video2.volume = 0.5;
 
-    // A gombok működtetéséhez mindig az "aktív" videót használjuk
     const playBtn = document.getElementById('play-btn');
     const playIcon = document.getElementById('play-icon');
     const progressFill = document.getElementById('progress-fill');
@@ -377,17 +398,15 @@
     const volumeSlider = document.getElementById('volume-slider');
     const volumeIcon = document.getElementById('volume-icon');
 
-    // 1. Háttér váltó gomb
     bgToggle.addEventListener('click', () => {
       if (activeVideo === video1) {
         activeVideo = video2;
         video1.classList.remove('active');
         video2.classList.add('active');
-        video2.play(); // Elindítjuk a 2. videót
-        // Ha az elsőnél szólt a hang, a másodiknál is legyen hang
+        video2.play(); 
         video2.muted = video1.muted;
         video2.volume = video1.volume;
-        video1.pause(); // Megállítjuk az elsőt, hogy ne pörögjön feleslegesen
+        video1.pause(); 
       } else {
         activeVideo = video1;
         video2.classList.remove('active');
@@ -399,7 +418,6 @@
       }
     });
 
-    // 2. Play/Pause logika az aktív videóra
     playBtn.addEventListener('click', () => {
       if (activeVideo.muted) {
         activeVideo.muted = false;
@@ -416,7 +434,6 @@
       }
     });
 
-    // 3. Progress bar frissítése (folyamatosan figyeljük mindkettőt)
     function updateProgress() {
       if (activeVideo.duration) {
         const percent = (activeVideo.currentTime / activeVideo.duration) * 100;
@@ -427,7 +444,6 @@
     }
     updateProgress();
 
-    // 4. Hangerő csúszka
     volumeSlider.addEventListener('input', (e) => {
       const vol = e.target.value / 100;
       video1.volume = vol;
@@ -451,7 +467,6 @@
       }
     });
 
-    // 5. Némítás gomb
     muteBtn.addEventListener('click', () => {
       if (isMuted) {
         isMuted = false;
