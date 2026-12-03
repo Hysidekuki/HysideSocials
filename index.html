@@ -29,14 +29,23 @@
   body:active { cursor: var(--custom-cursor); }
   a, button, input { cursor: var(--custom-cursor-pointer) !important; }
 
-  /* VIDEÓ HÁTTÉR */
+  /* --- HÁTTÉR VIDEÓK --- */
   .video-container {
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
     z-index: -2; overflow: hidden; background-color: #000;
   }
-  .video-container video {
-    width: 100%; height: 100%; object-fit: cover; opacity: 0.6; 
+  
+  .bg-video {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; transition: opacity 0.8s ease-in-out;
+    pointer-events: none;
   }
+
+  /* Az aktív videó mindig látszik */
+  .bg-video.active {
+    opacity: 0.6; 
+  }
+
   .video-overlay {
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
     z-index: -1;
@@ -44,7 +53,7 @@
     pointer-events: none;
   }
 
-  /* FŐ KÁRTYA - Nagyobb belső margó */
+  /* FŐ KÁRTYA ÉS TÖBBI ELEM (Változatlan) */
   .card {
     width: 100%; max-width: 380px;
     background: rgba(10, 10, 15, 0.5);
@@ -82,8 +91,6 @@
 
   h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); cursor: var(--custom-cursor) !important;}
   .subtitle { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 400; margin-bottom: 24px; letter-spacing: 0.5px; cursor: var(--custom-cursor) !important;}
-  
-  /* Elválasztó vonal */
   .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); margin-bottom: 24px; }
 
   /* LINK GOMBOK */
@@ -113,145 +120,106 @@
 
   /* IDŐ ÉS IDŐJÁRÁS SOR */
   .status-row {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0 4px;
-    align-items: center;
+    display: flex; justify-content: space-between;
+    width: 100%; padding: 0 4px; align-items: center;
   }
 
-  .local-time {
-    font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1px;
-    font-weight: 600; display: flex; align-items: center; gap: 6px; text-transform: uppercase;
-    cursor: var(--custom-cursor) !important;
-  }
-  
+  .local-time { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-transform: uppercase; cursor: var(--custom-cursor) !important; }
   .local-time span { color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
 
-  .weather-info {
-    font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.5px;
-    font-weight: 600; display: flex; align-items: center; gap: 4px; text-transform: uppercase;
-    cursor: var(--custom-cursor) !important;
-  }
-
+  .weather-info { font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.5px; font-weight: 600; display: flex; align-items: center; gap: 4px; text-transform: uppercase; cursor: var(--custom-cursor) !important; }
   .weather-info span.city { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
   .weather-info span.temp { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
   .weather-info span.condition { color: rgba(255,255,255,0.5); font-weight: 400; text-transform: lowercase; }
 
   /* ZENELEJÁTSZÓ */
   .media-player {
-    width: 100%;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    padding: 20px 16px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    width: 100%; background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
+    padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 20px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .progress-bar-container {
-    width: 100%; height: 4px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 2px; position: relative; overflow: visible;
-    pointer-events: none; 
+    width: 100%; height: 4px; background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px; position: relative; overflow: visible; pointer-events: none; 
   }
+  .progress-fill { position: absolute; top: 0; left: 0; height: 100%; background: #fff; border-radius: 2px; width: 0%; transition: width 0.1s linear; }
+  .progress-thumb { position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px rgba(255,255,255,0.8); transition: left 0.1s linear; }
 
-  .progress-fill {
-    position: absolute; top: 0; left: 0; height: 100%;
-    background: #fff; border-radius: 2px; width: 0%;
-    transition: width 0.1s linear;
-  }
-
-  .progress-thumb {
-    position: absolute; top: 50%; left: 0%;
-    transform: translate(-50%, -50%);
-    width: 12px; height: 12px;
-    background: #fff; border-radius: 50%;
-    box-shadow: 0 0 8px rgba(255,255,255,0.8);
-    transition: left 0.1s linear;
-  }
-
-  .player-controls {
-    display: flex; align-items: center;
-    justify-content: space-between; 
-    position: relative; height: 48px;
-  }
-
+  .player-controls { display: flex; align-items: center; justify-content: space-between; position: relative; height: 48px; }
   .spacer { flex: 1; }
-
-  .volume-section {
-    display: flex; align-items: center;
-    justify-content: flex-end; gap: 8px; flex: 1;
-  }
-
-  .mute-btn {
-    background: none; border: none; color: rgba(255,255,255,0.7);
-    display: flex; align-items: center; justify-content: center;
-    transition: color 0.2s ease;
-  }
+  .volume-section { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1; }
+  .mute-btn { background: none; border: none; color: rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; transition: color 0.2s ease; }
   .mute-btn:hover { color: #fff; }
   .mute-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-  .volume-slider {
-    -webkit-appearance: none; appearance: none;
-    width: 60px; height: 4px;
-    background: rgba(255,255,255,0.2); border-radius: 2px;
-    outline: none; transition: background 0.2s;
-  }
+  .volume-slider { -webkit-appearance: none; appearance: none; width: 60px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; outline: none; transition: background 0.2s; }
+  .volume-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff 50%, rgba(255,255,255,0.2) 50%); background-size: 200% 100%; background-position: right bottom; }
+  .volume-slider::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); }
+  .volume-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
+  .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px rgba(255,255,255,0.8); margin-top: -3px; transition: transform 0.2s; }
+  .volume-slider::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px rgba(255,255,255,0.8); }
 
-  .volume-slider::-webkit-slider-runnable-track {
-    height: 4px; border-radius: 2px;
-    background: linear-gradient(90deg, #fff 50%, rgba(255,255,255,0.2) 50%);
-    background-size: 200% 100%; background-position: right bottom;
-  }
-
-  .volume-slider::-moz-range-track {
-    height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2);
-  }
-  .volume-slider::-moz-range-progress {
-    height: 4px; border-radius: 2px; background: #fff;
-  }
-
-  .volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none;
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #fff; box-shadow: 0 0 5px rgba(255,255,255,0.8);
-    margin-top: -3px; transition: transform 0.2s;
-  }
-  .volume-slider::-moz-range-thumb {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #fff; box-shadow: 0 0 5px rgba(255,255,255,0.8);
-  }
-
-  .play-btn {
-    position: absolute; left: 50%; transform: translateX(-50%);
-    width: 48px; height: 48px;
-    background: #fff; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform 0.2s ease;
-    border: none;
-  }
+  .play-btn { position: absolute; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease; border: none; }
   .play-btn:hover { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 15px rgba(255,255,255,0.3); }
   .play-btn svg { width: 20px; height: 20px; fill: #000; margin-left: 2px; } 
   .play-btn.is-playing svg { margin-left: 0; }
 
-  .footer {
-    font-size: 10px; color: rgba(255,255,255,0.2);
-    letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
-    margin-top: 8px;
+  .footer { font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-top: 8px; }
+
+  /* --- ÚJ: HÁTTÉR VÁLTÓ GOMB --- */
+  .bg-toggle-btn {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(10, 10, 15, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    color: #fff;
+  }
+
+  .bg-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05) rotate(15deg);
+  }
+
+  .bg-toggle-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
   }
 </style>
 </head>
 <body>
 
+  <!-- KÉT HÁTTÉR VIDEÓ -->
   <div class="video-container">
-    <video autoplay loop muted playsinline id="bg-video">
+    <!-- 1. Videó (Alap) -->
+    <video autoplay loop muted playsinline class="bg-video active" id="bg-video-1">
       <source src="playboycarti.mp4" type="video/mp4">
+    </video>
+    <!-- 2. Videó (Váltás) -->
+    <video loop muted playsinline class="bg-video" id="bg-video-2">
+      <source src="hatter2.mp4" type="video/mp4">
     </video>
   </div>
   <div class="video-overlay"></div>
+
+  <!-- ÚJ: Váltó gomb a jobb felső sarokban -->
+  <button class="bg-toggle-btn" id="bg-toggle" title="Háttér váltása">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
+  </button>
 
   <div class="card">
     <div class="avatar-container">
@@ -261,7 +229,6 @@
     <h1>hylside</h1>
     <p class="subtitle">Not of This Earth 🌍</p>
 
-    <!-- ÚJ elválasztó vonal -->
     <div class="divider"></div>
 
     <div class="links">
@@ -389,8 +356,19 @@
       }
     });
 
-    // --- ZENELEJÁTSZÓ LOGIKA ---
-    const video = document.getElementById('bg-video');
+    // --- ZENELEJÁTSZÓ ÉS HÁTTÉR VÁLTÓ LOGIKA ---
+    const video1 = document.getElementById('bg-video-1');
+    const video2 = document.getElementById('bg-video-2');
+    const bgToggle = document.getElementById('bg-toggle');
+    
+    let activeVideo = video1; // Alapból az első megy
+    let isMuted = true; // Alapból némák vagyunk
+    let previousVolume = 0.5;
+
+    video1.volume = 0.5;
+    video2.volume = 0.5;
+
+    // A gombok működtetéséhez mindig az "aktív" videót használjuk
     const playBtn = document.getElementById('play-btn');
     const playIcon = document.getElementById('play-icon');
     const progressFill = document.getElementById('progress-fill');
@@ -398,26 +376,39 @@
     const muteBtn = document.getElementById('mute-btn');
     const volumeSlider = document.getElementById('volume-slider');
     const volumeIcon = document.getElementById('volume-icon');
-    
-    let isMuted = false;
-    let previousVolume = 0.5; 
 
-    video.volume = 0.5;
-
-    window.addEventListener('load', () => {
-      video.muted = true; 
-      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; 
+    // 1. Háttér váltó gomb
+    bgToggle.addEventListener('click', () => {
+      if (activeVideo === video1) {
+        activeVideo = video2;
+        video1.classList.remove('active');
+        video2.classList.add('active');
+        video2.play(); // Elindítjuk a 2. videót
+        // Ha az elsőnél szólt a hang, a másodiknál is legyen hang
+        video2.muted = video1.muted;
+        video2.volume = video1.volume;
+        video1.pause(); // Megállítjuk az elsőt, hogy ne pörögjön feleslegesen
+      } else {
+        activeVideo = video1;
+        video2.classList.remove('active');
+        video1.classList.add('active');
+        video1.play();
+        video1.muted = video2.muted;
+        video1.volume = video2.volume;
+        video2.pause();
+      }
     });
 
+    // 2. Play/Pause logika az aktív videóra
     playBtn.addEventListener('click', () => {
-      if (video.muted) {
-        video.muted = false;
+      if (activeVideo.muted) {
+        activeVideo.muted = false;
         isMuted = false;
         muteBtn.classList.remove('is-muted');
         updateMuteIcon(false);
         playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; 
       } else {
-        video.muted = true;
+        activeVideo.muted = true;
         isMuted = true;
         muteBtn.classList.add('is-muted');
         updateMuteIcon(true);
@@ -425,47 +416,58 @@
       }
     });
 
-    video.addEventListener('timeupdate', () => {
-      if (video.duration) {
-        const percent = (video.currentTime / video.duration) * 100;
+    // 3. Progress bar frissítése (folyamatosan figyeljük mindkettőt)
+    function updateProgress() {
+      if (activeVideo.duration) {
+        const percent = (activeVideo.currentTime / activeVideo.duration) * 100;
         progressFill.style.width = `${percent}%`;
         progressThumb.style.left = `${percent}%`;
       }
-    });
+      requestAnimationFrame(updateProgress);
+    }
+    updateProgress();
 
+    // 4. Hangerő csúszka
     volumeSlider.addEventListener('input', (e) => {
       const vol = e.target.value / 100;
-      video.volume = vol;
+      video1.volume = vol;
+      video2.volume = vol;
       previousVolume = vol;
       
       e.target.style.background = `linear-gradient(90deg, #fff ${e.target.value}%, rgba(255,255,255,0.2) ${e.target.value}%)`;
 
       if (vol === 0) {
-        video.muted = true;
+        video1.muted = true;
+        video2.muted = true;
         isMuted = true;
         muteBtn.classList.add('is-muted');
         updateMuteIcon(true);
       } else {
-        video.muted = false;
+        video1.muted = false;
+        video2.muted = false;
         isMuted = false;
         muteBtn.classList.remove('is-muted');
         updateMuteIcon(false);
       }
     });
 
+    // 5. Némítás gomb
     muteBtn.addEventListener('click', () => {
       if (isMuted) {
         isMuted = false;
-        video.muted = false;
-        video.volume = previousVolume || 0.5;
-        volumeSlider.value = video.volume * 100;
+        video1.muted = false;
+        video2.muted = false;
+        video1.volume = previousVolume || 0.5;
+        video2.volume = previousVolume || 0.5;
+        volumeSlider.value = video1.volume * 100;
         volumeSlider.style.background = `linear-gradient(90deg, #fff ${volumeSlider.value}%, rgba(255,255,255,0.2) ${volumeSlider.value}%)`;
         muteBtn.classList.remove('is-muted');
         updateMuteIcon(false);
         playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; 
       } else {
         isMuted = true;
-        video.muted = true;
+        video1.muted = true;
+        video2.muted = true;
         volumeSlider.value = 0;
         volumeSlider.style.background = `linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.2) 0%)`;
         muteBtn.classList.add('is-muted');
