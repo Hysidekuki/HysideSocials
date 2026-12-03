@@ -25,11 +25,64 @@
     overflow-y: auto;
     background-color: #000;
     cursor: var(--custom-cursor);
-    perspective: 1000px; /* Ez kell a 3D effekthez */
+    perspective: 1000px;
   }
 
   body:active { cursor: var(--custom-cursor); }
   a, button, input { cursor: var(--custom-cursor-pointer) !important; }
+
+  /* --- MODERN BOOTING ANIMÁCIÓ --- */
+  .loading-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: #050508;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+
+  .loading-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .loading-text {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 16px;
+    animation: pulseText 1.5s infinite alternate;
+  }
+
+  @keyframes pulseText {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+
+  .loading-bar-container {
+    width: 200px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .loading-bar-fill {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    border-radius: 2px;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  }
 
   /* HÁTTÉR VIDEÓK */
   .video-container {
@@ -64,15 +117,14 @@
     position: relative; z-index: 1;
     animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     opacity: 0; 
-    transform-style: preserve-3d; /* 3D effekt megtartása */
-    transition: transform 0.1s ease-out; /* Finom követés */
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out;
     cursor: var(--custom-cursor) !important; 
     margin-bottom: 24px;
   }
 
   @keyframes fadeUp { to { opacity: 1; } }
 
-  /* A kártya belső elemei, hogy ne legyenek "laposak" a 3D-ben */
   .card > * {
     transform: translateZ(20px);
     transition: transform 0.1s ease-out;
@@ -301,6 +353,14 @@
 </head>
 <body>
 
+  <!-- MODERN BOOTING ANIMÁCIÓ -->
+  <div class="loading-screen" id="loading-screen">
+    <div class="loading-text">Loading hylside...</div>
+    <div class="loading-bar-container">
+      <div class="loading-bar-fill" id="loading-bar-fill"></div>
+    </div>
+  </div>
+
   <!-- KÉT HÁTTÉR VIDEÓ -->
   <div class="video-container">
     <video autoplay loop muted playsinline class="bg-video active" id="bg-video-1">
@@ -406,6 +466,30 @@
   </div>
 
   <script>
+    // --- MODERN BOOTING ANIMÁCIÓ ---
+    window.addEventListener('load', () => {
+      const loadingScreen = document.getElementById('loading-screen');
+      const loadingBarFill = document.getElementById('loading-bar-fill');
+      
+      let progress = 0;
+      
+      const interval = setInterval(() => {
+        progress += Math.random() * 15; // Véletlenszerű növekedés
+        if (progress > 100) progress = 100;
+        
+        loadingBarFill.style.width = `${progress}%`;
+        
+        if (progress === 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            loadingScreen.classList.add('hidden');
+            // Kártya animáció elindítása
+            document.querySelector('.card').style.animation = 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+          }, 400); // Kicsi szünet, hogy látszódjon a 100%
+        }
+      }, 150);
+    });
+
     // --- 3D TILT EFFEKT ---
     const card = document.getElementById('tilt-card');
     
@@ -417,7 +501,7 @@
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
       
-      const rotateX = ((y - centerY) / centerY) * -10; // Max 10 fok elforgatás
+      const rotateX = ((y - centerY) / centerY) * -10; 
       const rotateY = ((x - centerX) / centerX) * 10;
       
       card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
