@@ -204,6 +204,11 @@
   }
   @keyframes enterGlow { 0%,100% { box-shadow: 0 0 0 rgba(255,255,255,0); } 50% { box-shadow: 0 0 28px rgba(255,255,255,0.14); } }
   #loader-card.ready .avatar-container { --p: 100; }
+  #loader-card .title { background-size: 100% 100%; }
+  #loader-card #percent-text { font-size: 12px; min-width: 4ch; text-align: left; }
+  #loader-card .status-row { opacity: 0.85; }
+  #loader-card.ready .avatar-container { box-shadow: 0 0 80px rgba(150,170,255,0.35); transition: box-shadow 0.6s ease; }
+  #loader-screen.warp-out #loader-card { transform: scale(1.12); transition: transform 0.9s cubic-bezier(0.16,1,0.3,1); }
   @media (prefers-reduced-motion: reduce) { #loader-card .title, #loader-card .avatar-container::after, #loader-card .enter-btn { animation: none !important; } }
 
   /* --- FŐ OLDAL (a meglévő stílusok) --- */
@@ -630,7 +635,7 @@
 
         <div class="enter-area" id="enter-area">
             <div class="enter-btn" id="scramble-text">click to enter</div>
-            <div class="hint">press anywhere to continue</div>
+            <div class="hint">click anywhere or press enter</div>
         </div>
     </div>
   </div>
@@ -672,6 +677,13 @@
             <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
           </span>
           <span>Twitch</span>
+        </a>
+
+        <a href="https://soundcloud.com/user-880127680" target="_blank" rel="noopener" class="link-btn">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><rect x="1" y="12" width="1.6" height="5" rx=".8"/><rect x="3.6" y="10" width="1.6" height="7" rx=".8"/><rect x="6.2" y="8.5" width="1.6" height="8.5" rx=".8"/><rect x="8.8" y="7.5" width="1.6" height="9.5" rx=".8"/><path d="M11.8 7.2v10.3h8.1a3.4 3.4 0 0 0 .6-6.75A5.4 5.4 0 0 0 11.8 7.2z"/></svg>
+          </span>
+          <span>SoundCloud</span>
         </a>
 
         <a href="https://www.instagram.com/ngahyside/" target="_blank" class="link-btn">
@@ -748,7 +760,7 @@
 
     <!-- SPOTIFY: külön kártya a fő kártya alatt, csak akkor látszik, amikor hallgatsz valamit -->
       <a class="spotify-card" id="spotify-card" target="_blank" rel="noopener" hidden>
-        <span class="spotify-label">Listening on Spotify</span>
+        <span class="spotify-label" id="spotify-label">Listening on Spotify</span>
         <div class="spotify-row">
           <img class="spotify-art" id="spotify-art" alt="Album cover">
           <div class="spotify-text">
@@ -897,7 +909,12 @@
         }
     }
 
+    let starsStopped = false;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) speed = 0.15;
+
     function animateStars() {
+        if (starsStopped) return;
         ctx.clearRect(0, 0, width, height);
         drawShooters();
         const cx = width / 2 - mouseX;
@@ -950,33 +967,84 @@
     const loaderScreen = document.getElementById('loader-screen');
     const mainContent = document.getElementById('main-content');
 
-    const messages = [
-        { pct: 0, text: "initializing..." },
-        { pct: 28, text: "loading assets..." },
-        { pct: 56, text: "syncing audio..." },
-        { pct: 84, text: "connecting..." },
-        { pct: 100, text: "ready" }
-    ];
+    /* --- VALÓDI BETÖLTÉS-KÖVETÉS ---
+       A ring a tényleges állapotot mutatja: betűtípusok, képek, háttérvideó.
+       Van minimum idő (hogy ne villanjon), és maximum (hogy ne akadjon be). */
+    const MIN_MS = 1600;      // legalább ennyi ideig látszik a töltés
+    const MAX_MS = 7000;      // ennyi után akkor is tovább engedi
+    const loadStart = performance.now();
+    const loadSteps = [];     // { label, done }
+    let shownPct = 0;
+    let loaderFinished = false;
 
-    let currentPct = 0;
-    const loadTimer = setInterval(() => {
-        currentPct += Math.floor(Math.random() * 6) + 2;
-        if (currentPct >= 100) {
-            currentPct = 100;
-            clearInterval(loadTimer);
+    function addStep(label, promise) {
+        const step = { label, done: false };
+        loadSteps.push(step);
+        const finish = () => { step.done = true; };
+        Promise.race([
+            Promise.resolve(promise).catch(() => {}),
+            new Promise(r => setTimeout(r, MAX_MS))
+        ]).then(finish);
+    }
+
+    function whenImage(src) {
+        return new Promise(res => {
+            const img = new Image();
+            img.onload = img.onerror = () => res();
+            img.src = src;
+        });
+    }
+
+    function whenVideoReady(video) {
+        return new Promise(res => {
+            if (video.readyState >= 3) return res();
+            const done = () => res();
+            video.addEventListener('canplay', done, { once: true });
+            video.addEventListener('loadeddata', done, { once: true });
+            video.addEventListener('error', done, { once: true });
+        });
+    }
+
+    function loaderTick(now) {
+        const elapsed = now - loadStart;
+        const doneCount = loadSteps.filter(x => x.done).length;
+        const real = loadSteps.length ? (doneCount / loadSteps.length) * 100 : 0;
+        const timeCap = Math.min(100, (elapsed / MIN_MS) * 100);
+        const goal = Math.min(real, timeCap);
+
+        // sima, könnyített közelítés a célhoz
+        shownPct += (goal - shownPct) * 0.1;
+        if (goal - shownPct < 0.15) shownPct = goal;
+
+        const pct = Math.min(100, Math.round(shownPct));
+        loaderCard.style.setProperty('--p', shownPct.toFixed(2));
+        progressFill.style.width = shownPct + '%';
+        percentText.textContent = pct + '%';
+
+        const pending = loadSteps.find(x => !x.done);
+        statusText.textContent = pct >= 100 ? 'ready' : (pending ? pending.label : 'almost there...');
+
+        if (shownPct >= 99.9 && real >= 100 && !loaderFinished) {
+            loaderFinished = true;
+            loaderCard.style.setProperty('--p', 100);
+            percentText.textContent = '100%';
+            statusText.textContent = 'ready';
             onLoadComplete();
+            return;
         }
+        requestAnimationFrame(loaderTick);
+    }
 
-        progressFill.style.width = currentPct + '%';
-        loaderCard.style.setProperty('--p', currentPct);
-        percentText.textContent = currentPct + '%';
-
-        for (let m of messages) {
-            if (currentPct >= m.pct) {
-                statusText.textContent = m.text;
-            }
-        }
-    }, 40);
+    function startLoader() {
+        addStep('loading fonts...', document.fonts ? document.fonts.ready : Promise.resolve());
+        addStep('loading images...', Promise.all(['macko.jpg', 'macko2.jpg', 'cs2.jpg', 'fortnite.jpg', 'cursor.png'].map(whenImage)));
+        addStep('buffering audio...', whenVideoReady(activeVideo));
+        addStep('connecting...', new Promise(res => {
+            if (document.readyState === 'complete') res();
+            else window.addEventListener('load', () => res(), { once: true });
+        }));
+        requestAnimationFrame(loaderTick);
+    }
 
     function scrambleText(element, finalString) {
         const chars = '!<>-_\\/[]{}—=+*^?#________';
@@ -1011,11 +1079,17 @@
 
                 loaderScreen.style.cursor = 'pointer';
                 loaderScreen.addEventListener('click', triggerEnter, { once: true });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerEnter(); }
+                });
             }, 350);
         }, 250);
     }
 
+    let entered = false;
     function triggerEnter() {
+        if (entered) return;
+        entered = true;
         startMusic(); // a kattintás miatt a böngésző itt már engedi a hangot
 
         const warpInterval = setInterval(() => {
@@ -1028,6 +1102,7 @@
             
             setTimeout(() => {
                 clearInterval(warpInterval);
+                starsStopped = true;
                 loaderScreen.remove();
             }, 950);
         }, 220);
@@ -1160,88 +1235,176 @@
     function updateSpotifyProgress() {
         const card = document.getElementById('spotify-card');
         const times = spotify && spotify.timestamps;
-        if (!times || Date.now() >= times.end) { card.hidden = true; return; }
+        if (!spotify) { card.hidden = true; return; }
+        if (times && times.end && Date.now() >= times.end) { card.hidden = true; return; }
 
-        const length = times.end - times.start;
-        const elapsed = Math.min(Math.max(Date.now() - times.start, 0), length);
-        document.getElementById('spotify-fill').style.width = `${(elapsed / length) * 100}%`;
-        document.getElementById('spotify-now').textContent = formatTime(elapsed);
-        document.getElementById('spotify-end').textContent = formatTime(length);
+        const track = document.querySelector('.spotify-track');
+        const nowEl = document.getElementById('spotify-now');
+        const endEl = document.getElementById('spotify-end');
+        if (times && times.start && times.end) {
+            const length = times.end - times.start;
+            const elapsed = Math.min(Math.max(Date.now() - times.start, 0), length);
+            track.style.visibility = 'visible';
+            document.getElementById('spotify-fill').style.width = `${(elapsed / length) * 100}%`;
+            nowEl.textContent = formatTime(elapsed);
+            endEl.textContent = formatTime(length);
+        } else if (times && times.start) {
+            // nincs hossz (pl. élő vagy ismeretlen): csak az eltelt idő
+            track.style.visibility = 'hidden';
+            nowEl.textContent = formatTime(Date.now() - times.start);
+            endEl.textContent = '';
+        } else {
+            track.style.visibility = 'hidden';
+            nowEl.textContent = '';
+            endEl.textContent = '';
+        }
         card.hidden = false;
     }
     setInterval(updateSpotifyProgress, 1000);
 
+    // Discord külső kép (mp:external/...) vagy app-asset átalakítása elérhető URL-lé
+    function discordAssetUrl(act, key) {
+        const img = act.assets && act.assets[key];
+        if (!img) return '';
+        if (img.startsWith('mp:external/')) return `https://media.discordapp.net/${img.slice(3)}`;
+        if (img.startsWith('mp:')) return `https://media.discordapp.net/${img.slice(3)}`;
+        if (/^https?:\/\//.test(img)) return img;
+        if (act.application_id) return `https://cdn.discordapp.com/app-assets/${act.application_id}/${img}.png`;
+        return '';
+    }
+
+    // Egységes zenekártya: Spotify vagy bármilyen más "Listening to ..." (pl. SoundCloud)
     function showSpotify(track) {
         spotify = track;
         if (track) {
             const card = document.getElementById('spotify-card');
             const art = document.getElementById('spotify-art');
+            document.getElementById('spotify-label').textContent = `Listening on ${track.source}`;
             document.getElementById('spotify-song').textContent = track.song;
             document.getElementById('spotify-artist').textContent = track.artist;
             art.style.visibility = track.album_art_url ? 'visible' : 'hidden';
             if (track.album_art_url) art.src = track.album_art_url;
-            if (track.track_id) card.href = `https://open.spotify.com/track/${track.track_id}`;
-            else card.removeAttribute('href');
+            if (track.url) card.href = track.url; else card.removeAttribute('href');
         }
         updateSpotifyProgress();
     }
 
+    function pickMusic(data) {
+        if (data.listening_to_spotify && data.spotify) {
+            const sp = data.spotify;
+            return {
+                source: 'Spotify', song: sp.song, artist: sp.artist,
+                album_art_url: sp.album_art_url, timestamps: sp.timestamps,
+                url: sp.track_id ? `https://open.spotify.com/track/${sp.track_id}` : ''
+            };
+        }
+        const act = (data.activities || []).find(a => a.type === 2 && a.name !== 'Spotify');
+        if (!act) return null;
+        const song = act.details || act.name;
+        const artist = act.state || '';
+        const url = act.details_url || act.url ||
+            (act.name === 'SoundCloud' ? `https://soundcloud.com/search?q=${encodeURIComponent(song + ' ' + artist)}` : '');
+        return {
+            source: act.name, song, artist,
+            album_art_url: discordAssetUrl(act, 'large_image'),
+            timestamps: act.timestamps || null, url
+        };
+    }
+
+    const STATUS_COLORS = { online: '#23A55A', idle: '#F0B232', dnd: '#F23F43', offline: '#80848E' };
+    const STATUS_TEXT = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' };
+    let lastRendered = '';
+
+    // Egy Lanyard-adatcsomag kirajzolása (REST és WebSocket is ezt használja)
+    function renderDiscord(data) {
+        if (!data || !data.discord_user) return;
+        const user = data.discord_user;
+        const status = data.discord_status || 'offline';
+
+        let avatarUrl = 'https://cdn.discordapp.com/embed/avatars/0.png';
+        if (user.avatar) {
+            const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
+            avatarUrl = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=64`;
+        }
+
+        // zene külön kártyán; itt csak játék / egyéb tevékenység
+        const act = (data.activities || []).find(a => a.type !== 4 && a.type !== 2);
+        const activityText = act ? act.name : (STATUS_TEXT[status] || 'Online');
+
+        showSpotify(pickMusic(data));
+
+        // csak akkor írjuk újra a DOM-ot, ha tényleg változott valami (nincs villogás)
+        const key = [user.id, user.avatar, user.global_name, user.username, status, activityText].join('|');
+        if (key === lastRendered) return;
+        lastRendered = key;
+
+        const color = STATUS_COLORS[status] || '#80848E';
+        document.getElementById('discord-content').innerHTML = `
+            <div class="discord-avatar">
+                <img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;" alt="Discord">
+                <div class="discord-status-dot" style="background-color:${color}; box-shadow: 0 0 8px ${color};"></div>
+            </div>
+            <div class="discord-info">
+                <span class="discord-username">${escapeHTML(user.global_name || user.username)}</span>
+                <span class="discord-activity">${escapeHTML(activityText)}</span>
+            </div>
+        `;
+    }
+
     async function fetchDiscordStatus() {
         try {
-            const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`);
+            const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}`, { cache: 'no-store' });
             const json = await res.json();
-            
             if (!json.success) {
-                document.getElementById('discord-content').innerHTML = '<div class="discord-loading">Failed to load.</div>';
+                if (!lastRendered) document.getElementById('discord-content').innerHTML = '<div class="discord-loading">Failed to load.</div>';
                 return;
             }
-
-            const data = json.data;
-            const user = data.discord_user;
-            const status = data.discord_status;
-            
-            let avatarUrl = 'https://cdn.discordapp.com/embed/avatars/0.png';
-            if (user.avatar) {
-                const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
-                avatarUrl = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=64`;
-            }
-
-            const statusColors = {
-                online: '#23A55A',
-                idle: '#F0B232',
-                dnd: '#F23F43',
-                offline: '#80848E'
-            };
-
-            let activityText = 'Online';
-            if (status === 'offline') activityText = 'Offline';
-            else if (status === 'idle') activityText = 'Idle';
-            else if (status === 'dnd') activityText = 'Do Not Disturb';
-            
-            // a zene külön kártyán jelenik meg, itt csak a játék / egyéb tevékenység
-            const act = (data.activities || []).find(a => a.type !== 4 && a.type !== 2);
-            if (act) activityText = act.name;
-
-            showSpotify(data.listening_to_spotify ? data.spotify : null);
-
-            document.getElementById('discord-content').innerHTML = `
-                <div class="discord-avatar">
-                    <img src="${avatarUrl}" style="width:100%;height:100%;border-radius:50%;" alt="Discord">
-                    <div class="discord-status-dot" style="background-color:${statusColors[status] || '#80848E'}; box-shadow: 0 0 8px ${statusColors[status] || '#80848E'};"></div>
-                </div>
-                <div class="discord-info">
-                    <span class="discord-username">${escapeHTML(user.global_name || user.username)}</span>
-                    <span class="discord-activity">${escapeHTML(activityText)}</span>
-                </div>
-            `;
+            renderDiscord(json.data);
         } catch (e) {
-            console.error("Lanyard API error:", e);
-            document.getElementById('discord-content').innerHTML = '<div class="discord-loading">Error loading.</div>';
+            console.error('Lanyard API error:', e);
+            if (!lastRendered) document.getElementById('discord-content').innerHTML = '<div class="discord-loading">Error loading.</div>';
         }
     }
 
-    window.addEventListener('load', fetchDiscordStatus);
-    setInterval(fetchDiscordStatus, 10000);
+    /* --- LANYARD WEBSOCKET: azonnali frissítés (a REST csak tartalék) --- */
+    let lanyardWs = null, lanyardBeat = null, lanyardRetry = 1000, wsAlive = false;
+
+    function connectLanyard() {
+        try { lanyardWs = new WebSocket('wss://api.lanyard.rest/socket'); }
+        catch (e) { return; }
+
+        lanyardWs.onmessage = (ev) => {
+            let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+            if (msg.op === 1) { // Hello: feliratkozás + heartbeat
+                lanyardWs.send(JSON.stringify({ op: 2, d: { subscribe_to_id: DISCORD_USER_ID } }));
+                clearInterval(lanyardBeat);
+                lanyardBeat = setInterval(() => {
+                    if (lanyardWs.readyState === 1) lanyardWs.send(JSON.stringify({ op: 3 }));
+                }, msg.d.heartbeat_interval);
+            } else if (msg.op === 0) {
+                const type = msg.t || msg.e;
+                if (type === 'INIT_STATE' || type === 'PRESENCE_UPDATE') {
+                    wsAlive = true;
+                    lanyardRetry = 1000;
+                    renderDiscord(msg.d);
+                }
+            }
+        };
+        lanyardWs.onclose = () => {
+            wsAlive = false;
+            clearInterval(lanyardBeat);
+            setTimeout(connectLanyard, lanyardRetry);
+            lanyardRetry = Math.min(lanyardRetry * 2, 30000);
+        };
+        lanyardWs.onerror = () => lanyardWs.close();
+    }
+
+    window.addEventListener('load', () => { fetchDiscordStatus(); connectLanyard(); });
+    // tartalék: ha a socket él, ritkábban kérdezünk, ha nem, 10 mp-enként
+    setInterval(() => { if (!wsAlive) fetchDiscordStatus(); }, 10000);
+    setInterval(fetchDiscordStatus, 60000);
+    // fülre visszatéréskor azonnali frissítés
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchDiscordStatus(); });
 
     /* --- ZENELEJÁTSZÓ ÉS HÁTTÉR VÁLTÓ LOGIKA --- */
     const videos = Array.from(document.querySelectorAll('.bg-video'));
@@ -1364,6 +1527,7 @@
     }
     updateProgress();
     renderPlayer();
+    startLoader();
 
     /* --- MY SETUP FELUGRÓ --- */
     const setupModal = document.getElementById('setup-modal');
