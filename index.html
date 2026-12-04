@@ -18,7 +18,11 @@
   :root {
     --custom-cursor: url('cursor.png') 10 10, auto;
     --custom-cursor-pointer: url('cursor.png') 10 10, pointer;
+    /* akcentszín: csillagkék-lila (a betöltő színeihez igazítva) */
+    --accent: 150, 170, 255;
+    --accent-2: 185, 145, 255;
   }
+  @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 
   body, html {
     width: 100%;
@@ -40,273 +44,49 @@
   body:active { cursor: var(--custom-cursor); }
   a, button, input { cursor: var(--custom-cursor-pointer) !important; }
 
-  /* --- LOADING SCREEN (a fájlod alapján) --- */
-  #loader-screen {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle at 50% 50%, #0d0d12 0%, #030304 100%);
-    z-index: 9999;
-    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.9s;
+  /* --- LOADER v6: minimál, modern --- */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #050507;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .8s ease .15s, visibility 0s .95s;
   }
+  #loader.out { opacity: 0; visibility: hidden; pointer-events: none; }
+  #loader .orb { position: absolute; left: 50%; top: 50%; width: min(70vmin, 640px); height: min(70vmin, 640px); border-radius: 50%; filter: blur(30px); pointer-events: none;
+    background: radial-gradient(circle, rgba(var(--accent), .17), rgba(var(--accent-2), .06) 45%, transparent 70%);
+    transform: translate(-50%, -50%); animation: float 12s ease-in-out infinite alternate; }
+  @keyframes float { from { transform: translate(-56%, -54%) scale(.95); } to { transform: translate(-44%, -46%) scale(1.08); } }
+  #loader .spot { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.045), transparent 70%); }
 
-  #loader-screen.warp-out {
-    opacity: 0;
-    transform: scale(1.08);
-    visibility: hidden;
-    pointer-events: none;
-  }
+  #loader .core { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center;
+    transition: transform .7s cubic-bezier(.7,0,.3,1), opacity .5s ease, filter .5s ease; }
+  #loader.out .core { transform: translateY(-14px) scale(.97); opacity: 0; filter: blur(6px); }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
 
-  #starfield {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
+  #loader .pfp { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; display: block;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 14px 40px rgba(0,0,0,.6), 0 0 60px rgba(var(--accent), .2);
+    animation: rise 1s cubic-bezier(.16,1,.3,1) .1s both; }
+  #loader .name { margin-top: 26px; font-size: clamp(28px, 4.4vw, 38px); font-weight: 700; letter-spacing: -.02em; line-height: 1; animation: rise 1s cubic-bezier(.16,1,.3,1) .25s both; }
+  #loader .tag { margin-top: 10px; font-size: 13px; letter-spacing: .02em; color: rgba(255,255,255,.45); animation: rise 1s cubic-bezier(.16,1,.3,1) .4s both; }
 
-  /* sötét szélek, hogy a kártya kiemelkedjen */
-  #loader-screen::after {
-    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.7) 100%);
-  }
+  #loader .slot { position: relative; margin-top: 44px; width: 220px; height: 46px; display: grid; align-items: center; justify-items: center; animation: rise 1s cubic-bezier(.16,1,.3,1) .55s both; }
+  #loader .slot > * { grid-area: 1 / 1; transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1); }
+  #loader .load { width: 100%; }
+  #loader .bar { height: 2px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: calc(var(--p, 0) * 1%); border-radius: 2px; background: #fff; box-shadow: 0 0 12px rgba(var(--accent), .7); }
+  #loader .meta { display: flex; justify-content: space-between; margin-top: 12px; font: 500 11px 'JetBrains Mono', monospace; color: rgba(255,255,255,.4); }
+  #loader .meta b { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
 
-  .ambient-glow {
-    position: absolute; width: 520px; height: 520px;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0) 70%);
-    border-radius: 50%; z-index: 2; pointer-events: none;
-    animation: breathe 6s infinite ease-in-out;
-  }
-  @keyframes breathe {
-    0%, 100% { transform: scale(0.95); opacity: 0.6; }
-    50% { transform: scale(1.1); opacity: 1; }
-  }
+  #loader .enter { display: inline-flex; align-items: center; gap: 8px; padding: 12px 26px; border-radius: 999px; background: #fff; color: #050507;
+    font: 600 13px 'Inter', sans-serif; letter-spacing: .01em; opacity: 0; transform: translateY(8px); pointer-events: none;
+    box-shadow: 0 0 0 0 rgba(255,255,255,.35); transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1), box-shadow .3s ease; }
+  #loader .enter svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s ease; }
+  #loader.ready .load { opacity: 0; transform: translateY(-8px); }
+  #loader.ready .enter { opacity: 1; transform: none; pointer-events: auto; }
+  #loader.ready { cursor: pointer; }
+  #loader.ready:hover .enter { box-shadow: 0 0 36px rgba(var(--accent), .45); }
+  #loader.ready:hover .enter svg { transform: translateX(3px); }
 
-  /* ugyanaz a kártya, mint a főoldalon */
-  .glass-card {
-    position: relative; z-index: 3;
-    width: min(380px, 90vw); padding: 40px 32px 32px;
-    background: rgba(10, 10, 15, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
-    border-radius: 24px; text-align: center;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    display: flex; flex-direction: column; align-items: center;
-    overflow: hidden;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
-    animation: cardIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-  @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
-
-  .glass-card::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit;
-    background: radial-gradient(260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.07), transparent 75%);
-    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
-  }
-  .glass-card:hover::before { opacity: 1; }
-  .glass-card:hover { border-color: rgba(255,255,255,0.18); }
-  .glass-card.ready { cursor: pointer; }
-  .glass-card.ready:hover { transform: translateY(-2px); }
-
-  .glass-card > * { animation: riseIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .glass-card > .avatar-container { animation-delay: 0.2s; }
-  .glass-card > .title { animation-delay: 0.3s; }
-  .glass-card > .tagline { animation-delay: 0.38s; }
-  .glass-card > .divider { animation-delay: 0.45s; }
-  .glass-card > .loading-area { animation-delay: 0.55s; }
-  @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
-  /* a pfp ugyanúgy néz ki, mint a főoldalon (.avatar-container) */
-  .glass-card .avatar-container { flex-shrink: 0; }
-
-  .title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-  .tagline { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 400; margin-bottom: 24px; letter-spacing: 0.5px; }
-  .glass-card .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); margin-bottom: 24px; }
-
-  .loading-area { width: 100%; transition: opacity 0.4s ease, transform 0.4s ease; }
-  .status-row {
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 10px;
-  }
-  #percent-text { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
-
-  .track { width: 100%; height: 3px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
-  .fill {
-    height: 100%; width: 0%; border-radius: 99px;
-    background: linear-gradient(90deg, rgba(255,255,255,0.35), #fff);
-    box-shadow: 0 0 12px rgba(255,255,255,0.7);
-    transition: width 0.12s ease-out;
-  }
-
-  .enter-area {
-    display: none; flex-direction: column; align-items: center; width: 100%;
-    opacity: 0; transform: translateY(6px); transition: opacity 0.5s ease, transform 0.5s ease;
-  }
-  .enter-area.show { display: flex; opacity: 1; transform: translateY(0); }
-
-  /* a főoldali link-gombok stílusa */
-  .enter-btn {
-    width: 100%; padding: 16px 20px; border-radius: 12px;
-    font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #fff;
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .glass-card.ready:hover .enter-btn {
-    background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25);
-    box-shadow: 0 8px 25px rgba(255,255,255,0.1);
-  }
-  .hint { margin-top: 14px; font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 0.5px; animation: hintFade 2.4s ease-in-out infinite; }
-  @keyframes hintFade { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .glass-card, .glass-card > *, .hint, .ambient-glow { animation: none !important; }
-  }
-
-
-  /* --- LOADING SCREEN: letisztult, körös töltő --- */
-  @property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
-  #loader-screen { background: radial-gradient(ellipse at 50% 45%, #10111a 0%, #050508 55%, #020203 100%); }
-  .ambient-glow { width: 760px; height: 760px; background: radial-gradient(circle, rgba(140,160,255,0.10) 0%, rgba(0,0,0,0) 65%); }
-  #loader-card.glass-card {
-    background: none; border: 0; box-shadow: none; padding: 0; overflow: visible;
-    backdrop-filter: none; -webkit-backdrop-filter: none; width: min(420px, 90vw);
-  }
-  #loader-card.glass-card::before { display: none; }
-  #loader-card.glass-card:hover, #loader-card.glass-card.ready:hover { transform: none; border-color: transparent; }
-  #loader-card .avatar-container {
-    width: 132px; height: 132px; margin: 0 auto 44px; padding: 0;
-    background: none; border: 0; box-shadow: 0 0 60px rgba(120,140,255,0.18);
-    isolation: isolate;
-  }
-  #loader-card .avatar-container .avatar-img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
-  #loader-card .avatar-container::before {
-    content: ''; position: absolute; inset: 0; border-radius: 50%;
-    background: conic-gradient(from -90deg, #fff calc(var(--p) * 1%), rgba(255,255,255,0.09) 0);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
-    filter: drop-shadow(0 0 6px rgba(255,255,255,0.55));
-  }
-  #loader-card .avatar-container::after {
-    content: ''; position: absolute; inset: -14px; border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.06); animation: ringPulse 3.2s ease-in-out infinite; z-index: -1;
-  }
-  @keyframes ringPulse { 0%,100% { transform: scale(0.96); opacity: 0.3; } 50% { transform: scale(1.06); opacity: 1; } }
-  #loader-card .title {
-    font-size: 34px; font-weight: 800; letter-spacing: 14px; text-indent: 14px; text-transform: uppercase;
-    margin-bottom: 14px; background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.55));
-    -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
-    animation: titleIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
-  }
-  @keyframes titleIn { from { opacity: 0; filter: blur(14px); letter-spacing: 34px; } to { opacity: 1; filter: blur(0); letter-spacing: 14px; } }
-  #loader-card .tagline { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 44px; }
-  #loader-card .divider { display: none; }
-  #loader-card .status-row { justify-content: center; gap: 14px; letter-spacing: 2px; text-transform: uppercase; font-size: 10px; margin-bottom: 0; }
-  #loader-card .track { display: none; }
-  #loader-card .enter-btn {
-    width: auto; padding: 14px 34px; border-radius: 999px; margin: 0 auto; letter-spacing: 3px; font-size: 12px;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.18);
-    animation: enterGlow 2.6s ease-in-out infinite;
-  }
-  @keyframes enterGlow { 0%,100% { box-shadow: 0 0 0 rgba(255,255,255,0); } 50% { box-shadow: 0 0 28px rgba(255,255,255,0.14); } }
-  #loader-card.ready .avatar-container { --p: 100; }
-  #loader-card .title { background-size: 100% 100%; }
-  #loader-card #percent-text { font-size: 12px; min-width: 4ch; text-align: left; }
-  #loader-card .status-row { opacity: 0.85; }
-  #loader-card.ready .avatar-container { box-shadow: 0 0 80px rgba(150,170,255,0.35); transition: box-shadow 0.6s ease; }
-  #loader-screen.warp-out #loader-card { transform: scale(1.12); transition: transform 0.9s cubic-bezier(0.16,1,0.3,1); }
-  @media (prefers-reduced-motion: reduce) { #loader-card .title, #loader-card .avatar-container::after, #loader-card .enter-btn { animation: none !important; } }
-
-  /* --- LOADING SCREEN v4: filmszerű WELCOME animáció --- */
-  #loader-card.glass-card { width: min(1100px, 94vw); }
-  #loader-card.glass-card > * { animation: none; }
-
-  /* háttér-fény, ami a felirattal együtt "felgyullad" */
-  #loader-card .w-orb {
-    position: absolute; left: 50%; top: 30%; width: 900px; height: 340px; max-width: 120vw;
-    transform: translate(-50%, -50%) scale(0.3); opacity: 0; pointer-events: none; z-index: -1;
-    background: radial-gradient(ellipse at center, rgba(130,150,255,0.30) 0%, rgba(130,150,255,0.10) 38%, transparent 70%);
-    animation: orbIn 1.8s cubic-bezier(0.16,1,0.3,1) 1.4s forwards, orbBreathe 5s ease-in-out 3s infinite;
-  }
-  @keyframes orbIn { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-  @keyframes orbBreathe { 0%,100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 50% { opacity: 0.65; transform: translate(-50%,-50%) scale(1.12); } }
-
-  /* középről kinyíló fényvonal */
-  #loader-card .w-rule {
-    height: 1px; width: min(460px, 70%); margin: 0 auto 30px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
-    box-shadow: 0 0 16px 1px rgba(160,180,255,0.7);
-    transform: scaleX(0); opacity: 0;
-    animation: ruleIn 1.1s cubic-bezier(0.16,1,0.3,1) 0.1s forwards;
-  }
-  @keyframes ruleIn { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: scaleX(1); opacity: 0.55; } }
-
-  #loader-card .welcome {
-    margin-bottom: 34px; user-select: none; max-width: 100%;
-    transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0); will-change: transform;
-  }
-  /* egy sorban: WELCOME TO (vékony) + MY SITE (vastag) */
-  #loader-card .w-line {
-    display: flex; justify-content: center; align-items: baseline; gap: 0.38em; white-space: nowrap;
-    font-size: clamp(20px, 5.4vw, 68px); line-height: 1.1;
-  }
-  #loader-card .w-grp { display: inline-flex; }
-  #loader-card .w-small { font-weight: 300; letter-spacing: 0.14em; color: rgba(255,255,255,0.72); }
-  #loader-card .w-big { font-weight: 900; letter-spacing: 0.05em; color: #fff; }
-  #loader-card .w-grp span.sp { width: 0.3em; }
-  #loader-card .w-grp span { display: inline-block; opacity: 0; will-change: transform, filter, opacity; }
-
-  /* betűnként beúszik alulról, elmosódásból élesedve */
-  #loader-card .w-small span {
-    animation: slideIn 0.95s cubic-bezier(0.16,1,0.3,1) forwards;
-    animation-delay: calc(var(--i) * var(--step, 60ms) + var(--d, 0ms));
-  }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(0.7em) scale(0.92); filter: blur(10px); }
-    to   { opacity: 1; transform: none; filter: blur(0); }
-  }
-  #loader-card .w-big span {
-    animation: slideInBig 1.1s cubic-bezier(0.16,1,0.3,1) forwards, sweep 4.2s ease-in-out infinite;
-    animation-delay: calc(var(--i) * var(--step, 85ms) + var(--d, 0ms)), calc(3.6s + var(--i) * 120ms);
-  }
-  @keyframes slideInBig {
-    from { opacity: 0; transform: translateY(0.8em) scale(0.9); filter: blur(12px); text-shadow: 0 0 0 rgba(0,0,0,0); }
-    55%  { text-shadow: 0 0 60px rgba(160,180,255,1), 0 0 16px rgba(255,255,255,0.9); }
-    to   { opacity: 1; transform: none; filter: blur(0); text-shadow: 0 0 34px rgba(140,160,255,0.40), 0 0 0 rgba(0,0,0,0); }
-  }
-  @keyframes sweep {
-    0%, 35%, 100% { color: #fff; text-shadow: 0 0 34px rgba(140,160,255,0.40), 0 0 0 rgba(0,0,0,0); transform: none; }
-    16% { color: #c9d4ff; text-shadow: 0 0 56px rgba(150,170,255,1), 0 0 14px rgba(255,255,255,0.9); transform: translateY(-4px); }
-  }
-
-  #loader-card .w-sub {
-    display: flex; align-items: center; justify-content: center; gap: 14px;
-    font-size: 12px; letter-spacing: 10px; text-transform: uppercase; color: rgba(255,255,255,0.5);
-    margin-bottom: 52px; opacity: 0; animation: subIn 1.4s cubic-bezier(0.16,1,0.3,1) 2.9s forwards;
-  }
-  #loader-card .w-sub i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.45); display: inline-block; }
-  @keyframes subIn { from { opacity: 0; letter-spacing: 10px; transform: translateY(8px); } to { opacity: 1; letter-spacing: 4px; transform: none; } }
-
-  #loader-card .loading-area { width: min(360px, 80vw); margin: 0 auto; opacity: 0; animation: areaIn 0.9s ease 3.3s forwards; }
-  @keyframes areaIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  #loader-card .status-row { justify-content: space-between; margin-bottom: 12px; }
-  #loader-card .track { display: block; height: 2px; background: rgba(255,255,255,0.08); overflow: visible; }
-  #loader-card .fill { position: relative; }
-  #loader-card .fill::after {
-    content: ''; position: absolute; right: 0; top: 50%; width: 8px; height: 8px; border-radius: 50%;
-    background: #fff; transform: translate(50%, -50%); box-shadow: 0 0 14px 3px rgba(160,180,255,0.9);
-  }
-  #loader-card .enter-btn { animation: enterGlow 2.6s ease-in-out infinite; }
-  #loader-card.ready .w-orb { filter: brightness(1.5); transition: filter 0.6s ease; }
-
-  @media (prefers-reduced-motion: reduce) {
-    #loader-card .w-caret { display: none; }
-    #loader-card .w-grp span, #loader-card .w-orb, #loader-card .w-rule { animation: none !important; opacity: 1; transform: none; filter: none; text-shadow: none; }
-    #loader-card .w-orb { transform: translate(-50%, -50%); }
-    #loader-card .w-rule { transform: none; }
-    #loader-card .w-sub, #loader-card .loading-area { animation: none !important; opacity: 1; }
-  }
+  @media (prefers-reduced-motion: reduce) { #loader *, #loader::after { animation: none !important; } }
 
   /* --- FŐ OLDAL (a meglévő stílusok) --- */
   .video-container {
@@ -356,7 +136,23 @@
     opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
   }
   .card:hover::before { opacity: 1; }
-  .card:hover { border-color: rgba(255,255,255,0.18); }
+  .card:hover { border-color: rgba(var(--accent), 0.28); }
+
+  /* keringő gradiens keret */
+  .card-ring {
+    position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 4;
+    background: conic-gradient(from var(--ang),
+      transparent 0deg, transparent 200deg,
+      rgba(var(--accent), 0.0) 220deg, rgba(var(--accent), 0.95) 300deg,
+      rgba(var(--accent-2), 0.95) 330deg, rgba(255,255,255,0.9) 345deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: ringSpin 6s linear infinite;
+    opacity: 0.85; transition: opacity 0.4s ease;
+  }
+  .card:hover .card-ring { opacity: 1; animation-duration: 3.5s; }
+  @keyframes ringSpin { to { --ang: 360deg; } }
+  @media (prefers-reduced-motion: reduce) { .card-ring { animation: none; } }
 
   .avatar-container {
     width: 96px; height: 96px; margin: 0 auto 20px;
@@ -371,7 +167,8 @@
   
   .avatar-container:hover {
     background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(var(--accent), 0.5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 24px rgba(var(--accent), 0.35), 0 8px 20px rgba(0,0,0,0.5);
   }
 
   .avatar-img {
@@ -389,7 +186,7 @@
 
   h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); cursor: var(--custom-cursor) !important;}
   .subtitle { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 400; margin-bottom: 24px; letter-spacing: 0.5px; cursor: var(--custom-cursor) !important;}
-  .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); margin-bottom: 24px; }
+  .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--accent), 0.35), transparent); margin-bottom: 24px; }
 
   .links { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
   .link-btn {
@@ -402,8 +199,10 @@
   }
   
   .link-btn:hover {
-    transform: translateY(-2px); background: rgba(255,255,255,0.08);
-    border-color: rgba(255, 255, 255, 0.25); box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, rgba(var(--accent), 0.16), rgba(var(--accent-2), 0.10));
+    border-color: rgba(var(--accent), 0.55);
+    box-shadow: 0 8px 28px rgba(var(--accent), 0.22), inset 0 1px 0 rgba(255,255,255,0.12);
   }
 
   .link-btn .icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease; }
@@ -418,7 +217,7 @@
   }
 
   .local-time { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1px; font-weight: 600; display: flex; align-items: center; gap: 6px; text-transform: uppercase; cursor: var(--custom-cursor) !important; }
-  .local-time span { color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+  .local-time span { color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(var(--accent), 0.6); }
 
   .weather-info { font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 0.5px; font-weight: 600; display: flex; align-items: center; gap: 4px; text-transform: uppercase; cursor: var(--custom-cursor) !important; }
   .weather-info span.city { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
@@ -647,11 +446,24 @@
   .w-game .w-label { color: rgba(255,255,255,0.8); margin: 0; }
   .w-game .w-value { font-size: 34px; }
 
+
+  /* termékképek a csempéken (setup/*.png, átlátszó háttérrel a legjobb) */
+  .w-pic {
+    position: absolute; z-index: 2; top: 10px; right: 32px; width: 64px; height: 50px;
+    object-fit: contain; pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5));
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  a.w-tile:hover .w-pic { transform: scale(1.1) translateY(-2px); }
+  .w-wide .w-pic { top: 8px; right: 44px; width: auto; height: 58px; max-width: 40%; }
+
   .setup-modal.open .w-tile { animation: setupIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 0.04s); }
   @keyframes setupIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
 
   @media (max-width: 560px) {
     .setup-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 142px; gap: 8px; padding: 0 12px 14px; }
+    .w-pic { width: 56px; height: 44px; right: 28px; }
+    .w-wide .w-pic { width: auto; height: 52px; right: 36px; }
     .w-wide .w-value { font-size: 28px; }
     .w-wide .w-title { font-size: 20px; }
   }
@@ -805,129 +617,21 @@
   }
 
 
-  /* --- LOADER v6: új tipográfia, HUD keret, szegmentált töltősáv, ENTER felirat --- */
-  .hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; font-family: 'JetBrains Mono', monospace; }
-  .hud .c { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(255,255,255,0.28); opacity: 0; animation: hudIn 1s ease 0.2s forwards; }
-  .hud .tl { top: 22px; left: 22px; border-top-width: 1px; border-left-width: 1px; }
-  .hud .tr { top: 22px; right: 22px; border-top-width: 1px; border-right-width: 1px; }
-  .hud .bl { bottom: 22px; left: 22px; border-bottom-width: 1px; border-left-width: 1px; }
-  .hud .br { bottom: 22px; right: 22px; border-bottom-width: 1px; border-right-width: 1px; }
-  .hud-l, .hud-r { position: absolute; top: 30px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.4); opacity: 0; animation: hudIn 1s ease 0.6s forwards; }
-  .hud-l { left: 52px; }
-  .hud-r { right: 52px; font-variant-numeric: tabular-nums; }
-  @keyframes hudIn { to { opacity: 1; } }
-
-  #loader-card .welcome { filter: drop-shadow(0 0 30px rgba(140,160,255,0.30)); }
-  #loader-card .w-line { display: flex; justify-content: center; align-items: center; gap: 0; font-size: inherit; line-height: 1; }
-  #loader-card .w-line.top { margin-bottom: 14px; }
-  #loader-card .w-grp { overflow: hidden; padding: 0.06em 0.04em; }
-  #loader-card .w-grp span { will-change: auto; }
-  #loader-card .w-small {
-    font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: clamp(11px, 1.4vw, 15px);
-    letter-spacing: 0.6em; padding-left: 0.6em; color: rgba(255,255,255,0.6);
-  }
-  #loader-card .w-big {
-    font-weight: 800; font-size: clamp(54px, 14vw, 180px); letter-spacing: -0.02em; line-height: 1;
-  }
-  #loader-card .w-big span {
-    background: linear-gradient(180deg, #fff 35%, #9eaeff 100%);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-  }
-  #loader-card .w-small span, #loader-card .w-big span {
-    opacity: 0; transform: translateY(110%);
-    animation: riseIn2 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation-delay: calc(var(--i) * var(--step, 60ms) + var(--d, 0ms));
-  }
-  @keyframes riseIn2 { from { opacity: 0; transform: translateY(110%); } to { opacity: 1; transform: none; } }
-
-  #loader-card .w-rule { margin-bottom: 38px; }
-  #loader-card .w-sub {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.4em; color: rgba(255,255,255,0.45);
-    margin-bottom: 64px;
-  }
-  #loader-card .w-sub b { font-weight: 400; color: rgba(190,205,255,0.9); letter-spacing: 0; }
-
-  #loader-card .loading-area { width: min(420px, 80vw); }
-  #loader-card .status-row { align-items: baseline; margin-bottom: 14px; font-size: 10px; letter-spacing: 0.22em; color: rgba(255,255,255,0.45); }
-  #loader-card #percent-text { font-size: 22px; font-weight: 400; letter-spacing: 0.02em; text-align: right; min-width: 4ch; }
-  #loader-card .track {
-    height: 6px; overflow: hidden; border-radius: 0;
-    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 7px);
-    filter: drop-shadow(0 0 6px rgba(160,180,255,0.55));
-  }
-  #loader-card .fill {
-    border-radius: 0; background: #fff; box-shadow: none;
-    -webkit-mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
-            mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
-  }
-  #loader-card .fill::after { display: none; }
-
-  #loader-card .enter-btn {
-    position: relative; overflow: hidden; width: auto; border-radius: 0; box-shadow: none; animation: none;
-    background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.22);
-    padding: 12px 10px 12px calc(10px + 0.55em); font-size: 14px; font-weight: 300; letter-spacing: 0.55em; color: #fff;
-    transition: letter-spacing 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.3s ease, text-shadow 0.3s ease;
-  }
-  #loader-card .enter-btn::after {
-    content: ''; position: absolute; left: 0; bottom: -1px; height: 1px; width: 40%;
-    background: linear-gradient(90deg, transparent, #fff, transparent);
-    transform: translateX(-100%); animation: lineRun 2.6s ease-in-out infinite;
-  }
-  @keyframes lineRun { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-  #loader-card.ready:hover .enter-btn { letter-spacing: 0.7em; padding-left: calc(10px + 0.7em); border-color: rgba(255,255,255,0.5); text-shadow: 0 0 18px rgba(170,190,255,0.8); background: none; box-shadow: none; }
-  #loader-card .hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; margin-top: 18px; }
-
-  @media (max-width: 520px) {
-    .hud-l, .hud-r { top: 28px; font-size: 9px; letter-spacing: 0.2em; }
-    .hud-l { left: 46px; } .hud-r { right: 46px; }
-    #loader-card .w-small { letter-spacing: 0.4em; padding-left: 0.4em; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hud .c, .hud-l, .hud-r { animation: none !important; opacity: 1; }
-    #loader-card .w-small span, #loader-card .w-big span { animation: none !important; opacity: 1; transform: none; }
-    #loader-card .enter-btn::after { animation: none !important; display: none; }
-  }
 </style>
 </head>
 <body>
 
   <!-- LOADING SCREEN -->
-  <div id="loader-screen">
-    <canvas id="starfield"></canvas>
-    <div class="ambient-glow"></div>
-    <div class="hud" aria-hidden="true">
-        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-        <span class="hud-l">hyside</span>
-        <span class="hud-r" id="hud-clock">--:--:--</span>
-    </div>
-
-    <div class="glass-card" id="loader-card">
-        <div class="w-orb"></div>
-        <div class="w-rule"></div>
-        <div class="welcome" role="heading" aria-label="Welcome to my site">
-            <div class="w-line top">
-                <span class="w-grp w-small" data-text="WELCOME TO" data-d="500" data-step="45"></span>
-            </div>
-            <div class="w-line main">
-                <span class="w-grp w-big" data-text="MY SITE" data-d="900" data-step="70"></span>
-            </div>
-        </div>
-        <div class="w-sub">hylside <i></i> Beyond the stars <b>✦</b></div>
-
-        <div class="loading-area" id="loading-area">
-            <div class="status-row">
-                <span id="status-text">initializing...</span>
-                <span id="percent-text">0%</span>
-            </div>
-            <div class="track">
-                <div class="fill" id="progress-fill"></div>
-            </div>
-        </div>
-
-        <div class="enter-area" id="enter-area">
-            <div class="enter-btn" id="scramble-text">click to enter</div>
-            <div class="hint">click anywhere or press enter</div>
-        </div>
+  <div id="loader">
+    <div class="orb"></div><div class="spot"></div>
+    <div class="core">
+      <img class="pfp" src="favicon.png" alt="">
+      <div class="name">hylside</div>
+      <div class="tag">Beyond the stars ✦</div>
+      <div class="slot">
+        <div class="load"><div class="bar"><i></i></div><div class="meta"><span id="status">loading</span><b id="pct">0%</b></div></div>
+        <div class="enter">Enter <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
     </div>
   </div>
 
@@ -952,6 +656,7 @@
 
     <!-- A KÁRTYA -->
     <div class="card" id="tilt-card">
+      <div class="card-ring" aria-hidden="true"></div>
       <div class="avatar-container">
         <img src="macko.jpg" alt="hylside pfp" class="avatar-img base">
         <img src="macko2.jpg" alt="hylside pfp hover" class="avatar-img hover-img">
@@ -1101,42 +806,52 @@
             <div class="w-bottom"><div class="w-value">6.5<small>sens</small></div><div class="w-name">800 DPI</div></div>
           </div>
           <a class="w-tile" style="--i:3" href="https://www.google.com/search?tbm=shop&q=AMD+Ryzen+7+5700X" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/cpu.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">CPU</div><div class="w-title">AMD Ryzen 7 5700X</div><div class="w-spec">8C / 16T</div></div>
           </a>
           <a class="w-tile" style="--i:4" href="https://www.google.com/search?tbm=shop&q=NVIDIA+RTX+2060+OC+Edition" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/gpu.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="9" rx="2"/><circle cx="8" cy="11.5" r="2.2"/><circle cx="15" cy="11.5" r="2.2"/><path d="M5 16v3M2 19h6"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">GPU</div><div class="w-title">NVIDIA RTX 2060 OC Edition</div><div class="w-spec">6 GB</div></div>
           </a>
           <a class="w-tile" style="--i:5" href="https://www.google.com/search?tbm=shop&q=32GB+DDR4+3466MHz+RAM" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/ram.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v8M10 8v8M14 8v8M18 8v8M5 16v2M9 16v2M13 16v2M17 16v2"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Memory</div><div class="w-title">32 GB DDR4</div><div class="w-spec">3466 MHz</div></div>
           </a>
           <a class="w-tile" style="--i:6" href="https://www.google.com/search?tbm=shop&q=Gigabyte+B450+Aorus+Elite" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/motherboard.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="5" height="5" rx="1"/><path d="M15 7h2M15 10h2M7 16h10"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Motherboard</div><div class="w-title">Gigabyte B450 Aorus Elite</div><div class="w-spec">B450</div></div>
           </a>
           <a class="w-tile w-wide" style="--i:7" href="https://www.google.com/search?tbm=shop&q=ViewSonic+VX2428" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/monitor.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Monitor</div><div class="w-title">ViewSonic VX2428</div><div class="w-spec">180 Hz</div></div>
           </a>
           <a class="w-tile" style="--i:8" href="https://www.google.com/search?tbm=shop&q=Epomaker+H80" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/keyboard.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Keyboard</div><div class="w-title">Epomaker H80</div><div class="w-spec">75%</div></div>
           </a>
           <a class="w-tile" style="--i:9" href="https://www.google.com/search?tbm=shop&q=ATK+F1+V2+Ultra+Max" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/mouse.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v7M6 10h12"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Mouse</div><div class="w-title">ATK F1 V2 Ultra Max</div><div class="w-spec">Wireless</div></div>
           </a>
           <a class="w-tile" style="--i:10" href="https://www.google.com/search?tbm=shop&q=Razer+BlackShark+V2+X" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/headset.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="1.5"/><rect x="17.5" y="13" width="4" height="7" rx="1.5"/><path d="M19.5 20c0 1.5-2 2-5 2"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Headset</div><div class="w-title">Razer BlackShark V2 X</div><div class="w-spec">Wired</div></div>
           </a>
           <a class="w-tile" style="--i:11" href="https://www.google.com/search?tbm=shop&q=FIFINE+AM8" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/microphone.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Microphone</div><div class="w-title">FIFINE AM8</div><div class="w-spec">USB / XLR</div></div>
           </a>
           <a class="w-tile w-wide" style="--i:12" href="https://www.google.com/search?tbm=shop&q=SENSE7+Spellcaster+Senshi+Edition+gaming+chair" target="_blank" rel="noopener">
+            <img class="w-pic" src="setup/chair.png" alt="" loading="lazy" onerror="this.remove()">
             <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 011 1v8H6V4a1 1 0 011-1z"/><path d="M5 12h14v3H5zM12 15v4M7 21l5-2 5 2"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
             <div class="w-bottom"><div class="w-label">Chair</div><div class="w-title">SENSE7 Spellcaster Senshi Edition</div><div class="w-spec">Gaming</div></div>
           </a>
@@ -1145,301 +860,84 @@
   </div>
 
   <script>
-    /* --- LOADING SCREEN LOGIKA --- */
-    const canvas = document.getElementById('starfield');
-    const ctx = canvas.getContext('2d');
-    let width, height, stars = [];
-    let speed = 0.6;
-    let mouseX = 0, mouseY = 0;
-
-    function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    const numStars = 180;
-    for (let i = 0; i < numStars; i++) {
-        stars.push({
-            x: (Math.random() - 0.5) * width * 2,
-            y: (Math.random() - 0.5) * height * 2,
-            z: Math.random() * width,
-            size: Math.random() * 1.5 + 0.5,
-            tw: Math.random() * Math.PI * 2,
-            c: ['255,255,255', '255,255,255', '190,205,255', '220,195,255'][Math.floor(Math.random() * 4)]
-        });
-    }
-
-    window.addEventListener('mousemove', (e) => {
-        mouseX = (e.clientX - width / 2) * 0.05;
-        mouseY = (e.clientY - height / 2) * 0.05;
-        const card = document.getElementById('loader-card');
-        if (!card) return; // a betöltőképernyő már eltűnt
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    });
-
-    // ritka hullócsillagok
-    const shooters = [];
-    function drawShooters() {
-        if (Math.random() < 0.006 && shooters.length < 2) {
-            const a = Math.PI * (0.18 + Math.random() * 0.12);
-            shooters.push({ x: Math.random() * width * 0.8, y: Math.random() * height * 0.4, vx: Math.cos(a) * 14, vy: Math.sin(a) * 14, life: 1 });
-        }
-        for (let i = shooters.length - 1; i >= 0; i--) {
-            const m = shooters[i];
-            m.x += m.vx; m.y += m.vy; m.life -= 0.018;
-            if (m.life <= 0) { shooters.splice(i, 1); continue; }
-            const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 9, m.y - m.vy * 9);
-            g.addColorStop(0, `rgba(255,255,255,${m.life * 0.9})`);
-            g.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.strokeStyle = g; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 9, m.y - m.vy * 9); ctx.stroke();
-        }
-    }
-
-    let starsStopped = false;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) speed = 0.15;
-
-    function animateStars() {
-        if (starsStopped) return;
-        ctx.clearRect(0, 0, width, height);
-        drawShooters();
-        const cx = width / 2 - mouseX;
-        const cy = height / 2 - mouseY;
-
-        for (let star of stars) {
-            star.z -= speed;
-            if (star.z <= 1) {
-                star.z = width;
-                star.x = (Math.random() - 0.5) * width * 2;
-                star.y = (Math.random() - 0.5) * height * 2;
-            }
-
-            const k = 250 / star.z;
-            const px = star.x * k + cx;
-            const py = star.y * k + cy;
-
-            if (px >= 0 && px <= width && py >= 0 && py <= height) {
-                const alpha = (1 - star.z / width) * 0.85 * (0.7 + 0.3 * Math.sin(performance.now() / 600 + star.tw));
-                const radius = star.size * (1 - star.z / width) * 1.8;
-
-                ctx.beginPath();
-                ctx.fillStyle = `rgba(${star.c}, ${alpha})`;
-                ctx.arc(px, py, radius, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (speed > 4) {
-                    const prevK = 250 / (star.z + speed * 2.5);
-                    const prevX = star.x * prevK + cx;
-                    const prevY = star.y * prevK + cy;
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(${star.c}, ${alpha * 0.6})`;
-                    ctx.lineWidth = radius;
-                    ctx.moveTo(prevX, prevY);
-                    ctx.lineTo(px, py);
-                    ctx.stroke();
-                }
-            }
-        }
-        requestAnimationFrame(animateStars);
-    }
-    animateStars();
-
-    /* --- WELCOME felirat: betűnkénti beúszás + finom egér-parallax --- */
-    (function buildWelcome() {
-        document.querySelectorAll('#loader-card .w-grp').forEach(grp => {
-            const text = grp.dataset.text;
-            grp.style.setProperty('--d', (grp.dataset.d || 0) + 'ms');
-            grp.style.setProperty('--step', (grp.dataset.step || 60) + 'ms');
-            grp.innerHTML = '';
-            [...text].forEach((ch, i) => {
-                const sp = document.createElement('span');
-                sp.textContent = ch === ' ' ? '\u00A0' : ch;
-                if (ch === ' ') sp.classList.add('sp');
-                sp.style.setProperty('--i', i);
-                grp.appendChild(sp);
-            });
-        });
-        const hc = document.getElementById('hud-clock');
-        let clockIv;
-        const tickClock = () => {
-            if (!hc.isConnected) { clearInterval(clockIv); return; }
-            hc.textContent = new Date().toTimeString().slice(0, 8);
-        };
-        tickClock(); clockIv = setInterval(tickClock, 1000);
-        const card = document.getElementById('loader-card');
-        let tpx = 0, tpy = 0, cpx = 0, cpy = 0, pRaf = null;
-        function parallaxLoop() {
-            if (!card.isConnected) { pRaf = null; return; }
-            cpx += (tpx - cpx) * 0.08; cpy += (tpy - cpy) * 0.08;
-            card.style.setProperty('--px', cpx.toFixed(2));
-            card.style.setProperty('--py', cpy.toFixed(2));
-            pRaf = (Math.abs(tpx - cpx) > 0.01 || Math.abs(tpy - cpy) > 0.01) ? requestAnimationFrame(parallaxLoop) : null;
-        }
-        window.addEventListener('mousemove', (e) => {
-            if (!card.isConnected) return;
-            tpx = (e.clientX / innerWidth - 0.5) * 18;
-            tpy = (e.clientY / innerHeight - 0.5) * 12;
-            if (!pRaf) pRaf = requestAnimationFrame(parallaxLoop);
-        }, { passive: true });
-    })();
-
-    const progressFill = document.getElementById('progress-fill');
-    const percentText = document.getElementById('percent-text');
-    const statusText = document.getElementById('status-text');
-    const loadingArea = document.getElementById('loading-area');
-    const enterArea = document.getElementById('enter-area');
-    const loaderCard = document.getElementById('loader-card');
-    const loaderScreen = document.getElementById('loader-screen');
+/* --- LOADER --- */
+    const loader = document.getElementById('loader');
+    const pctEl = document.getElementById('pct');
+    const statusEl = document.getElementById('status');
     const mainContent = document.getElementById('main-content');
 
-    /* --- VALÓDI BETÖLTÉS-KÖVETÉS ---
-       A ring a tényleges állapotot mutatja: betűtípusok, képek, háttérvideó.
-       Van minimum idő (hogy ne villanjon), és maximum (hogy ne akadjon be). */
-    const MIN_MS = 3800;      // legalább ennyi ideig látszik a töltés
-    const MAX_MS = 7000;      // ennyi után akkor is tovább engedi
-    const loadStart = performance.now();
-    const loadSteps = [];     // { label, done }
-    let shownPct = 0;
-    let loaderFinished = false;
+    const MIN_MS = 2800, MAX_MS = 7000;
+    const t0 = performance.now();
+    const steps = [];
+    let shown = 0, finished = false, entered = false;
+
+    /* finom fény az egér alatt */
+    addEventListener('mousemove', e => {
+        if (!loader.isConnected) return;
+        loader.style.setProperty('--mx', e.clientX + 'px');
+        loader.style.setProperty('--my', e.clientY + 'px');
+    }, { passive: true });
 
     function addStep(label, promise) {
         const step = { label, done: false };
-        loadSteps.push(step);
-        const finish = () => { step.done = true; };
-        Promise.race([
-            Promise.resolve(promise).catch(() => {}),
-            new Promise(r => setTimeout(r, MAX_MS))
-        ]).then(finish);
+        steps.push(step);
+        Promise.race([Promise.resolve(promise).catch(() => {}), new Promise(r => setTimeout(r, MAX_MS))]).then(() => { step.done = true; });
     }
-
-    function whenImage(src) {
-        return new Promise(res => {
-            const img = new Image();
-            img.onload = img.onerror = () => res();
-            img.src = src;
-        });
-    }
-
-    function whenVideoReady(video) {
-        return new Promise(res => {
-            if (video.readyState >= 3) return res();
-            const done = () => res();
-            video.addEventListener('canplay', done, { once: true });
-            video.addEventListener('loadeddata', done, { once: true });
-            video.addEventListener('error', done, { once: true });
-        });
-    }
+    const whenImage = src => new Promise(res => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = src; });
+    const whenVideoReady = v => new Promise(res => {
+        if (v.readyState >= 3) return res();
+        ['canplay', 'loadeddata', 'error'].forEach(e => v.addEventListener(e, () => res(), { once: true }));
+    });
 
     function loaderTick(now) {
-        const elapsed = now - loadStart;
-        const doneCount = loadSteps.filter(x => x.done).length;
-        const real = loadSteps.length ? (doneCount / loadSteps.length) * 100 : 0;
-        const timeCap = Math.min(100, (elapsed / MIN_MS) * 100);
-        const goal = Math.min(real, timeCap);
-
-        // sima, könnyített közelítés a célhoz
-        shownPct += (goal - shownPct) * 0.1;
-        if (goal - shownPct < 0.15) shownPct = goal;
-
-        const pct = Math.min(100, Math.round(shownPct));
-        loaderCard.style.setProperty('--p', shownPct.toFixed(2));
-        progressFill.style.width = shownPct + '%';
-        percentText.textContent = pct + '%';
-
-        const pending = loadSteps.find(x => !x.done);
-        statusText.textContent = pct >= 100 ? 'ready' : (pending ? pending.label : 'almost there...');
-
-        if (shownPct >= 99.9 && real >= 100 && !loaderFinished) {
-            loaderFinished = true;
-            loaderCard.style.setProperty('--p', 100);
-            percentText.textContent = '100%';
-            statusText.textContent = 'ready';
-            onLoadComplete();
-            return;
-        }
+        const real = steps.length ? steps.filter(x => x.done).length / steps.length * 100 : 0;
+        const t = Math.min(1, (now - t0) / MIN_MS), ease = 1 - Math.pow(1 - t, 3);
+        const goal = Math.min(real, ease * 100);
+        shown += (goal - shown) * 0.12;
+        if (goal - shown < 0.15) shown = goal;
+        loader.style.setProperty('--p', shown.toFixed(2));
+        pctEl.textContent = Math.round(shown) + '%';
+        const pending = steps.find(x => !x.done);
+        statusEl.textContent = pending ? pending.label : 'almost there';
+        if (shown >= 99.9 && real >= 100 && !finished) { finished = true; onReady(); return; }
         requestAnimationFrame(loaderTick);
     }
 
     function startLoader() {
-        addStep('loading fonts...', document.fonts ? document.fonts.ready : Promise.resolve());
-        addStep('loading images...', Promise.all(['macko.jpg', 'macko2.jpg', 'cs2.jpg', 'fortnite.jpg', 'cursor.png'].map(whenImage)));
-        addStep('buffering audio...', whenVideoReady(activeVideo));
-        addStep('connecting...', new Promise(res => {
-            if (document.readyState === 'complete') res();
-            else window.addEventListener('load', () => res(), { once: true });
-        }));
+        addStep('fonts', document.fonts ? document.fonts.ready : null);
+        addStep('images', Promise.all(['favicon.png', 'macko.jpg', 'macko2.jpg', 'cs2.jpg', 'fortnite.jpg', 'cursor.png'].map(whenImage)));
+        addStep('media', whenVideoReady(activeVideo));
+        addStep('page', new Promise(res => document.readyState === 'complete' ? res() : window.addEventListener('load', () => res(), { once: true })));
         requestAnimationFrame(loaderTick);
     }
 
-    function scrambleText(element, finalString) {
-        const chars = '!<>-_\\/[]{}—=+*^?#________';
-        let iteration = 0;
-        const interval = setInterval(() => {
-            element.innerText = finalString
-                .split('')
-                .map((letter, index) => {
-                    if (letter === ' ') return ' ';
-                    if (index < iteration) return finalString[index];
-                    return chars[Math.floor(Math.random() * chars.length)];
-                })
-                .join('');
-
-            if (iteration >= finalString.length) clearInterval(interval);
-            iteration += 1 / 2;
-        }, 25);
+    function onReady() {
+        loader.style.setProperty('--p', 100);
+        loader.classList.add('ready');
+        loader.addEventListener('click', triggerEnter, { once: true });
+        document.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerEnter(); } });
     }
 
-    function onLoadComplete() {
-        setTimeout(() => {
-            loadingArea.style.opacity = '0';
-            loadingArea.style.transform = 'translateY(-6px)';
-
-            setTimeout(() => {
-                loadingArea.style.display = 'none';
-                enterArea.classList.add('show');
-                loaderCard.classList.add('ready');
-                
-                const scrambleEl = document.getElementById('scramble-text');
-                scrambleText(scrambleEl, 'click to enter');
-
-                loaderScreen.style.cursor = 'pointer';
-                loaderScreen.addEventListener('click', triggerEnter, { once: true });
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerEnter(); }
-                });
-            }, 350);
-        }, 250);
+    /* a zene lágyan, felerősödve indul */
+    function startMusicFade() {
+        applySound();
+        const v = activeVideo, t = performance.now();
+        v.volume = 0;
+        playActive();
+        (function ramp(n) {
+            const k = Math.min(1, (n - t) / 1400);
+            if (v === activeVideo && !muted) v.volume = volume * k;
+            if (k < 1) requestAnimationFrame(ramp);
+        })(t);
     }
 
-    let entered = false;
     function triggerEnter() {
         if (entered) return;
         entered = true;
-        startMusic(); // a kattintás miatt a böngésző itt már engedi a hangot
-
-        const warpInterval = setInterval(() => {
-            speed += 2.5;
-        }, 20);
-
-        setTimeout(() => {
-            loaderScreen.classList.add('warp-out');
-            mainContent.classList.add('visible');
-            
-            setTimeout(() => {
-                clearInterval(warpInterval);
-                starsStopped = true;
-                loaderScreen.remove();
-            }, 950);
-        }, 220);
+        loader.classList.add('out');
+        setTimeout(() => mainContent.classList.add('visible'), 450);   // a főoldal belépő animációja
+        setTimeout(startMusicFade, 700);                               // a zene akkor indul, amikor a kártya épül
+        setTimeout(() => loader.remove(), 1100);
     }
 
     /* --- 3D DÖNTÉS ÉS EGÉR-KÖVETŐ FÉNY A FŐ KÁRTYÁN --- */
