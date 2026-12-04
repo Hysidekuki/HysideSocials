@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>hylside — Links</title>
+<title>hylside ✦</title>
+<meta name="description" content="hylside — links">
+<meta name="theme-color" content="#050507">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta property="og:title" content="hylside">
+<meta property="og:image" content="favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
@@ -1546,5 +1553,16 @@
     setupModal.addEventListener('click', (e) => { if (e.target === setupModal) setSetup(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSetup(false); });
   </script>
+<script>
+// animált fülcím: begépeli, majd törli a nevet
+(function(){
+  var frames=[], name='hylside';
+  for(var i=1;i<=name.length;i++) frames.push(name.slice(0,i)+' ▏');
+  for(var j=0;j<4;j++) frames.push(name+' ✦');
+  for(var k=name.length-1;k>=1;k--) frames.push(name.slice(0,k)+' ▏');
+  var n=0;
+  setInterval(function(){ document.title=frames[n++%frames.length]; },350);
+})();
+</script>
 </body>
 </html>
