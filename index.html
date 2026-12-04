@@ -311,8 +311,8 @@
 
   .discord-widget {
     width: 100%; 
-    background: linear-gradient(145deg, rgba(30, 30, 38, 0.6), rgba(15, 15, 20, 0.7));
-    border: 1px solid rgba(88, 101, 242, 0.3);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
     border-radius: 16px;
     padding: 16px;
     margin-top: 16px;
@@ -324,8 +324,8 @@
   }
 
   .discord-widget:hover {
-    border-color: rgba(88, 101, 242, 0.6);
-    box-shadow: 0 10px 30px rgba(88, 101, 242, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border-color: rgba(255,255,255,0.22);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
   .discord-header {
@@ -341,8 +341,7 @@
 
   .discord-icon { 
     width: 16px; height: 16px; 
-    fill: #5865F2; 
-    filter: drop-shadow(0 0 5px rgba(88, 101, 242, 0.6));
+    fill: rgba(255,255,255,0.85);
   }
 
   .add-friend-btn {
@@ -387,12 +386,21 @@
 
   /* --- SPOTIFY KÁRTYA --- */
   .spotify-card {
-    display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding: 16px;
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(30,215,96,0.3);
-    border-radius: 16px; text-align: left; color: #fff; text-decoration: none;
+    display: flex; flex-direction: column; gap: 10px; width: 320px; max-width: calc(100vw - 32px);
+    margin: 0; padding: 14px 16px; position: fixed; top: 24px; right: 24px; z-index: 50;
+    background: rgba(10,10,15,0.5); border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+    border-radius: 20px; text-align: left; color: #fff; text-decoration: none;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: spotifyIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.3s ease, transform 0.2s ease;
   }
+  .spotify-card:hover { border-color: rgba(255,255,255,0.22); transform: translateY(-2px); }
+  @keyframes spotifyIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
   .spotify-card[hidden] { display: none; }
-  .spotify-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #1ed760; }
+  @media (max-width: 900px) { .spotify-card { right: auto; left: 50%; transform: translateX(-50%); top: 12px; } .spotify-card:hover { transform: translateX(-50%) translateY(-2px); } }
+  @media (max-width: 900px) { @keyframes spotifyIn { from { opacity: 0; } to { opacity: 1; } } }
+  .spotify-label { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.7); }
   .spotify-row { display: flex; align-items: center; gap: 14px; }
   .spotify-art { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #202225; flex-shrink: 0; }
   .spotify-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -400,7 +408,7 @@
   #spotify-song { font-size: 14px; font-weight: 700; }
   #spotify-artist { font-size: 12px; color: rgba(255,255,255,0.5); }
   .spotify-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.15); overflow: hidden; }
-  #spotify-fill { height: 100%; width: 0%; background: #1ed760; }
+  #spotify-fill { height: 100%; width: 0%; background: #fff; }
   .spotify-times { display: flex; justify-content: space-between; margin-top: -6px; font-size: 10px; color: rgba(255,255,255,0.4); font-variant-numeric: tabular-nums; }
 
   /* --- GÉPEM (felugró ablak) --- */
@@ -617,6 +625,13 @@
           </span>
           <span>Instagram</span>
         </a>
+
+        <a href="https://x.com/HyIside" target="_blank" class="link-btn">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </span>
+          <span>X</span>
+        </a>
       </div>
 
       <div class="footer-container">
@@ -674,7 +689,9 @@
           </div>
       </div>
 
-      <!-- SPOTIFY: csak akkor látszik, amikor hallgatsz valamit -->
+    </div>
+
+    <!-- SPOTIFY: külön kártya a fő kártya alatt, csak akkor látszik, amikor hallgatsz valamit -->
       <a class="spotify-card" id="spotify-card" target="_blank" rel="noopener" hidden>
         <span class="spotify-label">Listening on Spotify</span>
         <div class="spotify-row">
@@ -687,8 +704,6 @@
         <div class="spotify-track"><div id="spotify-fill"></div></div>
         <div class="spotify-times"><span id="spotify-now">0:00</span><span id="spotify-end">0:00</span></div>
       </a>
-
-    </div>
 
     <div class="bottom-actions">
     <div class="bg-toggle-wrapper">
