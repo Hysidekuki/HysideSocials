@@ -415,7 +415,7 @@
   }
   .setup-modal.open { opacity: 1; visibility: visible; }
   .setup-panel {
-    width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
     background: rgba(14,14,20,0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 24px;
     box-shadow: 0 30px 80px rgba(0,0,0,0.6);
     transform: translateY(16px) scale(0.96); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -434,37 +434,66 @@
   .setup-close:hover { background: rgba(255,255,255,0.14); transform: rotate(90deg); }
   .setup-close svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
-  .setup-list { display: flex; flex-direction: column; gap: 8px; padding: 0 14px 16px; }
-  .setup-item {
-    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
-    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
-    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  .setup-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 150px; gap: 10px; padding: 0 16px 18px;
   }
-  .setup-item:hover { transform: translateX(3px); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
-  .setup-icon {
-    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+  .w-tile {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 14px; border-radius: 20px; overflow: hidden; color: #fff; text-decoration: none; min-width: 0;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease;
   }
-  .setup-icon svg { width: 17px; height: 17px; fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .setup-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-  .setup-label { font-size: 9px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
-  .setup-name { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.25; }
-  .setup-tag {
-    flex-shrink: 0; padding: 3px 8px; border-radius: 999px;
+  .w-tile::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+    background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.11), transparent 70%);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .w-tile:hover::before { opacity: 1; }
+  .w-tile:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.07); }
+  a.w-tile:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+  .w-wide { grid-column: span 2; }
+  .w-top, .w-bottom { position: relative; z-index: 2; }
+  .w-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .w-icon {
+    width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09);
+  }
+  .w-icon svg { width: 16px; height: 16px; fill: none; stroke: rgba(255,255,255,0.9); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .w-go { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.3; margin-top: 2px; transition: opacity 0.25s ease, transform 0.25s ease; }
+  a.w-tile:hover .w-go { opacity: 1; transform: translate(2px, -2px); }
+  .w-label { font-size: 9px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 4px; }
+  .w-value { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.05; white-space: nowrap; }
+  .w-wide .w-value { font-size: 32px; }
+  .w-value small { font-size: 12px; font-weight: 600; letter-spacing: 0; color: rgba(255,255,255,0.6); margin-left: 4px; }
+  .w-title { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; line-height: 1.2; }
+  .w-wide .w-title { font-size: 24px; letter-spacing: -0.4px; }
+  .w-spec {
+    display: inline-block; margin-top: 7px; padding: 2px 8px; border-radius: 999px;
     font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; white-space: nowrap;
     color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
   }
+  .w-name { font-size: 11px; line-height: 1.3; color: rgba(255,255,255,0.55); margin-top: 5px; }
 
-  .setup-modal.open .setup-item { animation: setupIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .setup-modal.open .setup-item:nth-child(1) { animation-delay: 0.02s; }
-  .setup-modal.open .setup-item:nth-child(2) { animation-delay: 0.06s; }
-  .setup-modal.open .setup-item:nth-child(3) { animation-delay: 0.10s; }
-  .setup-modal.open .setup-item:nth-child(4) { animation-delay: 0.14s; }
-  .setup-modal.open .setup-item:nth-child(5) { animation-delay: 0.18s; }
-  .setup-modal.open .setup-item:nth-child(6) { animation-delay: 0.22s; }
-  .setup-modal.open .setup-item:nth-child(7) { animation-delay: 0.26s; }
-  @keyframes setupIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  /* játék csempék: háttérkép */
+  .w-game .w-bg { position: absolute; inset: 0; z-index: 0; }
+  .w-game .w-bg img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  .w-game:hover .w-bg img { transform: scale(1.06); }
+  .w-game::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(8,8,12,0.88) 0%, rgba(8,8,12,0.45) 55%, rgba(8,8,12,0.1) 100%);
+  }
+  .w-game .w-top { justify-content: flex-start; }
+  .w-game .w-label { color: rgba(255,255,255,0.8); margin: 0; }
+  .w-game .w-value { font-size: 34px; }
+
+  .setup-modal.open .w-tile { animation: setupIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 0.04s); }
+  @keyframes setupIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 560px) {
+    .setup-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 142px; gap: 8px; padding: 0 12px 14px; }
+    .w-wide .w-value { font-size: 28px; }
+    .w-wide .w-title { font-size: 20px; }
+  }
 
   .bg-toggle-wrapper {
     position: relative;
@@ -687,42 +716,57 @@
         </span>
         <button class="setup-close" id="setup-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
       </div>
-        <div class="setup-list">
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
-            <div class="setup-info"><span class="setup-label">CPU</span><span class="setup-name">AMD Ryzen 7 5700X</span></div>
-            <span class="setup-tag">8C / 16T</span>
+        <div class="setup-grid" id="setup-grid">
+          <div class="w-tile w-wide w-game" style="--i:1">
+            <div class="w-bg"><img src="cs2.jpg" alt="Counter-Strike 2"></div>
+            <div class="w-top"><div class="w-label">Counter-Strike 2</div></div>
+            <div class="w-bottom"><div class="w-value">0.85<small>sens</small></div><div class="w-name">800 DPI</div></div>
           </div>
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="5" height="5" rx="1"/><path d="M15 7h2M15 10h2M7 16h10"/></svg></div>
-            <div class="setup-info"><span class="setup-label">Motherboard</span><span class="setup-name">Gigabyte B450 Aorus Elite</span></div>
-            <span class="setup-tag">B450</span>
+          <div class="w-tile w-wide w-game" style="--i:2">
+            <div class="w-bg"><img src="fortnite.jpg" alt="Fortnite"></div>
+            <div class="w-top"><div class="w-label">Fortnite</div></div>
+            <div class="w-bottom"><div class="w-value">6.5<small>sens</small></div><div class="w-name">800 DPI</div></div>
           </div>
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="9" rx="2"/><circle cx="8" cy="11.5" r="2.2"/><circle cx="15" cy="11.5" r="2.2"/><path d="M5 16v3M2 19h6"/></svg></div>
-            <div class="setup-info"><span class="setup-label">GPU</span><span class="setup-name">NVIDIA RTX 2060 OC Edition</span></div>
-            <span class="setup-tag">6 GB</span>
-          </div>
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v8M10 8v8M14 8v8M18 8v8M5 16v2M9 16v2M13 16v2M17 16v2"/></svg></div>
-            <div class="setup-info"><span class="setup-label">Memory</span><span class="setup-name">32 GB DDR4</span></div>
-            <span class="setup-tag">3466 MHz</span>
-          </div>
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/></svg></div>
-            <div class="setup-info"><span class="setup-label">Keyboard</span><span class="setup-name">Epomaker H80</span></div>
-            <span class="setup-tag">75%</span>
-          </div>
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v7M6 10h12"/></svg></div>
-            <div class="setup-info"><span class="setup-label">Mouse</span><span class="setup-name">ATK F1 V2 Ultra Max</span></div>
-            <span class="setup-tag">Wireless</span>
-          </div>
-          <div class="setup-item">
-            <div class="setup-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-            <div class="setup-info"><span class="setup-label">Monitor</span><span class="setup-name">ViewSonic VX2428</span></div>
-            <span class="setup-tag">180 Hz</span>
-          </div>
+          <a class="w-tile" style="--i:3" href="https://www.google.com/search?tbm=shop&q=AMD+Ryzen+7+5700X" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">CPU</div><div class="w-title">AMD Ryzen 7 5700X</div><div class="w-spec">8C / 16T</div></div>
+          </a>
+          <a class="w-tile" style="--i:4" href="https://www.google.com/search?tbm=shop&q=NVIDIA+RTX+2060+OC+Edition" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="9" rx="2"/><circle cx="8" cy="11.5" r="2.2"/><circle cx="15" cy="11.5" r="2.2"/><path d="M5 16v3M2 19h6"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">GPU</div><div class="w-title">NVIDIA RTX 2060 OC Edition</div><div class="w-spec">6 GB</div></div>
+          </a>
+          <a class="w-tile" style="--i:5" href="https://www.google.com/search?tbm=shop&q=32GB+DDR4+3466MHz+RAM" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v8M10 8v8M14 8v8M18 8v8M5 16v2M9 16v2M13 16v2M17 16v2"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Memory</div><div class="w-title">32 GB DDR4</div><div class="w-spec">3466 MHz</div></div>
+          </a>
+          <a class="w-tile" style="--i:6" href="https://www.google.com/search?tbm=shop&q=Gigabyte+B450+Aorus+Elite" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="5" height="5" rx="1"/><path d="M15 7h2M15 10h2M7 16h10"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Motherboard</div><div class="w-title">Gigabyte B450 Aorus Elite</div><div class="w-spec">B450</div></div>
+          </a>
+          <a class="w-tile w-wide" style="--i:7" href="https://www.google.com/search?tbm=shop&q=ViewSonic+VX2428" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Monitor</div><div class="w-title">ViewSonic VX2428</div><div class="w-spec">180 Hz</div></div>
+          </a>
+          <a class="w-tile" style="--i:8" href="https://www.google.com/search?tbm=shop&q=Epomaker+H80" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h12"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Keyboard</div><div class="w-title">Epomaker H80</div><div class="w-spec">75%</div></div>
+          </a>
+          <a class="w-tile" style="--i:9" href="https://www.google.com/search?tbm=shop&q=ATK+F1+V2+Ultra+Max" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v7M6 10h12"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Mouse</div><div class="w-title">ATK F1 V2 Ultra Max</div><div class="w-spec">Wireless</div></div>
+          </a>
+          <a class="w-tile" style="--i:10" href="https://www.google.com/search?tbm=shop&q=Razer+BlackShark+V2+X" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2.5" y="13" width="4" height="7" rx="1.5"/><rect x="17.5" y="13" width="4" height="7" rx="1.5"/><path d="M19.5 20c0 1.5-2 2-5 2"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Headset</div><div class="w-title">Razer BlackShark V2 X</div><div class="w-spec">Wired</div></div>
+          </a>
+          <a class="w-tile" style="--i:11" href="https://www.google.com/search?tbm=shop&q=FIFINE+AM8" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Microphone</div><div class="w-title">FIFINE AM8</div><div class="w-spec">USB / XLR</div></div>
+          </a>
+          <a class="w-tile w-wide" style="--i:12" href="https://www.google.com/search?tbm=shop&q=SENSE7+Spellcaster+Senshi+Edition+gaming+chair" target="_blank" rel="noopener">
+            <div class="w-top"><div class="w-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 011 1v8H6V4a1 1 0 011-1z"/><path d="M5 12h14v3H5zM12 15v4M7 21l5-2 5 2"/></svg></div><svg class="w-go" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+            <div class="w-bottom"><div class="w-label">Chair</div><div class="w-title">SENSE7 Spellcaster Senshi Edition</div><div class="w-spec">Gaming</div></div>
+          </a>
         </div>
     </div>
   </div>
@@ -1255,6 +1299,12 @@
       setupModal.classList.toggle('open', open);
       setupModal.setAttribute('aria-hidden', String(!open));
     }
+    document.getElementById('setup-grid').addEventListener('mousemove', (e) => {
+      const t = e.target.closest('.w-tile'); if (!t) return;
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
     document.getElementById('setup-open').addEventListener('click', () => setSetup(true));
     document.getElementById('setup-close').addEventListener('click', () => setSetup(false));
     setupModal.addEventListener('click', (e) => { if (e.target === setupModal) setSetup(false); });
