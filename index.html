@@ -4,87 +4,241 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>hylside — Links</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
 
   :root {
     --custom-cursor: url('cursor.png') 10 10, auto;
     --custom-cursor-pointer: url('cursor.png') 10 10, pointer;
   }
 
-  body {
+  body, html {
+    width: 100%;
     min-height: 100vh;
+    color: #ffffff;
     font-family: 'Inter', sans-serif;
-    color: #fff;
+    overflow-y: auto;
+    cursor: var(--custom-cursor);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
-    overflow-y: auto;
-    background-color: #000;
-    cursor: var(--custom-cursor);
-    perspective: 1000px;
   }
+
+  /* a háttérszín csak a html-en van, különben eltakarná a videót */
+  html { background-color: #050507; }
+  body { padding: 20px; }
 
   body:active { cursor: var(--custom-cursor); }
   a, button, input { cursor: var(--custom-cursor-pointer) !important; }
 
-  /* --- MODERN BOOTING ANIMÁCIÓ --- */
-  .loading-screen {
+  /* --- LOADING SCREEN (a fájlod alapján) --- */
+  #loader-screen {
     position: fixed;
-    top: 0; left: 0;
-    width: 100vw; height: 100vh;
-    background: #050508;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%, #0d0d12 0%, #030304 100%);
     z-index: 9999;
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.9s;
+  }
+
+  #loader-screen.warp-out {
+    opacity: 0;
+    transform: scale(1.08);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #starfield {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .ambient-glow {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0) 70%);
+    border-radius: 50%;
+    z-index: 2;
+    pointer-events: none;
+    animation: breathe 6s infinite ease-in-out;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .glass-card {
+    position: relative;
+    z-index: 3;
+    width: 320px;
+    padding: 36px 28px;
+    background: rgba(14, 14, 18, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    transition: opacity 0.8s ease, visibility 0.8s ease;
+    text-align: center;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+    overflow: hidden;
   }
 
-  .loading-screen.hidden {
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(250px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.06), transparent 80%);
     opacity: 0;
-    visibility: hidden;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
   }
 
-  .loading-text {
-    font-size: 11px;
-    letter-spacing: 3px;
+  .glass-card:hover::before { opacity: 1; }
+
+  .glass-card.ready {
+    cursor: pointer;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .glass-card.ready:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 255, 255, 0.04);
+  }
+
+  .star-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.03);
+  }
+
+  .star-emblem svg {
+    width: 16px;
+    height: 16px;
+    fill: #ffffff;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+    animation: spinSlow 12s linear infinite;
+  }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .tagline {
+    font-size: 0.72rem;
+    color: #71717a;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.6);
-    margin-bottom: 16px;
-    animation: pulseText 1.5s infinite alternate;
+    margin-bottom: 28px;
   }
 
-  @keyframes pulseText {
-    0% { opacity: 0.4; }
-    100% { opacity: 1; }
+  .loading-area {
+    width: 100%;
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
 
-  .loading-bar-container {
-    width: 200px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: #71717a;
+    margin-bottom: 8px;
+  }
+
+  #percent-text { color: #e4e4e7; }
+
+  .track {
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 99px;
     overflow: hidden;
     position: relative;
   }
 
-  .loading-bar-fill {
-    position: absolute;
-    top: 0; left: 0;
+  .fill {
     height: 100%;
     width: 0%;
-    background: #fff;
-    border-radius: 2px;
-    transition: width 0.1s linear;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    background: linear-gradient(90deg, rgba(255,255,255,0.4) 0%, #ffffff 100%);
+    border-radius: 99px;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+    transition: width 0.12s ease-out;
   }
 
-  /* HÁTTÉR VIDEÓK */
+  .enter-area {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .enter-area.show {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .enter-btn {
+    width: 100%;
+    padding: 11px 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: #ffffff;
+    text-transform: uppercase;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.03);
+  }
+
+  .glass-card.ready:hover .enter-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.12);
+  }
+
+  .hint {
+    margin-top: 10px;
+    font-size: 0.65rem;
+    color: #52525b;
+    letter-spacing: 0.05em;
+  }
+
+  /* --- FŐ OLDAL (a meglévő stílusok) --- */
   .video-container {
     position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
     z-index: -2; overflow: hidden; background-color: #000;
@@ -105,7 +259,6 @@
     pointer-events: none;
   }
 
-  /* FŐ KÁRTYA */
   .card {
     width: 100%; max-width: 380px;
     background: rgba(10, 10, 15, 0.5);
@@ -116,21 +269,23 @@
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     position: relative; z-index: 1;
     animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    opacity: 0; 
-    transform-style: preserve-3d;
-    transition: transform 0.1s ease-out;
+    opacity: 0;
+    transition: transform 0.1s ease-out, border-color 0.3s ease;
     cursor: var(--custom-cursor) !important; 
     margin-bottom: 24px;
   }
 
   @keyframes fadeUp { to { opacity: 1; } }
 
-  .card > * {
-    transform: translateZ(20px);
-    transition: transform 0.1s ease-out;
+  /* Egér-követő fény */
+  .card::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.07), transparent 75%);
+    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
   }
+  .card:hover::before { opacity: 1; }
+  .card:hover { border-color: rgba(255,255,255,0.18); }
 
-  /* PROFILKÉP ÉS ANIMÁCIÓ */
   .avatar-container {
     width: 96px; height: 96px; margin: 0 auto 20px;
     border-radius: 50%; padding: 6px;
@@ -164,7 +319,6 @@
   .subtitle { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 400; margin-bottom: 24px; letter-spacing: 0.5px; cursor: var(--custom-cursor) !important;}
   .divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); margin-bottom: 24px; }
 
-  /* LINK GOMBOK */
   .links { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
   .link-btn {
     display: flex; align-items: center; justify-content: center; gap: 12px;
@@ -184,11 +338,9 @@
   .link-btn:hover .icon { transform: scale(1.1); }
   .link-btn .icon svg { width: 100%; height: 100%; fill: #fff; }
 
-  /* ALSÓ RÉSZ */
   .footer-container { display: flex; flex-direction: column; gap: 20px; align-items: center; }
 
-  /* IDŐ ÉS IDŐJÁRÁS SOR */
-  .status-row {
+  .status-row-main {
     display: flex; justify-content: space-between;
     width: 100%; padding: 0 4px; align-items: center;
   }
@@ -201,7 +353,6 @@
   .weather-info span.temp { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
   .weather-info span.condition { color: rgba(255,255,255,0.5); font-weight: 400; text-transform: lowercase; }
 
-  /* ZENELEJÁTSZÓ */
   .media-player {
     width: 100%; background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
@@ -211,10 +362,12 @@
 
   .progress-bar-container {
     width: 100%; height: 4px; background: rgba(255, 255, 255, 0.15);
-    border-radius: 2px; position: relative; overflow: visible; pointer-events: none; 
+    border-radius: 2px; position: relative; cursor: var(--custom-cursor-pointer);
+    touch-action: none;
   }
-  .progress-fill { position: absolute; top: 0; left: 0; height: 100%; background: #fff; border-radius: 2px; width: 0%; transition: width 0.1s linear; }
-  .progress-thumb { position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px rgba(255,255,255,0.8); transition: left 0.1s linear; }
+  .progress-bar-container::after { content: ''; position: absolute; inset: -8px 0; } /* nagyobb kattintási felület */
+  .progress-fill { position: absolute; top: 0; left: 0; height: 100%; background: #fff; border-radius: 2px; width: 0%; }
+  .progress-thumb { position: absolute; top: 50%; left: 0%; transform: translate(-50%, -50%); width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 0 8px rgba(255,255,255,0.8); }
 
   .player-controls { display: flex; align-items: center; justify-content: space-between; position: relative; height: 48px; }
   .spacer { flex: 1; }
@@ -223,8 +376,8 @@
   .mute-btn:hover { color: #fff; }
   .mute-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-  .volume-slider { -webkit-appearance: none; appearance: none; width: 60px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; outline: none; transition: background 0.2s; }
-  .volume-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff 50%, rgba(255,255,255,0.2) 50%); background-size: 200% 100%; background-position: right bottom; }
+  .volume-slider { --vol: 50%; -webkit-appearance: none; appearance: none; width: 60px; height: 4px; background: transparent; outline: none; }
+  .volume-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--vol), rgba(255,255,255,0.2) var(--vol)); }
   .volume-slider::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2); }
   .volume-slider::-moz-range-progress { height: 4px; border-radius: 2px; background: #fff; }
   .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 5px rgba(255,255,255,0.8); margin-top: -3px; transition: transform 0.2s; }
@@ -237,7 +390,6 @@
 
   .footer { font-size: 10px; color: rgba(255,255,255,0.2); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; margin-top: 8px; }
 
-  /* --- FELDOBOTT DISCORD WIDGET --- */
   .discord-widget {
     width: 100%; 
     background: linear-gradient(145deg, rgba(30, 30, 38, 0.6), rgba(15, 15, 20, 0.7));
@@ -314,7 +466,6 @@
   .discord-activity { font-size: 13px; color: rgba(255, 255, 255, 0.5); font-weight: 500; display: flex; align-items: center; gap: 4px; }
   .discord-loading { font-size: 12px; color: rgba(255, 255, 255, 0.4); font-style: italic; }
 
-  /* HÁTTÉR VÁLTÓ GOMB */
   .bg-toggle-wrapper {
     position: relative;
     display: flex;
@@ -349,169 +500,348 @@
   }
 
   .bg-toggle-wrapper:hover .bg-toggle-text { opacity: 1; }
+
+  /* A főoldal tartalma rejtve a betöltésig */
+  .main-content {
+    opacity: 0;
+    transition: opacity 1s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .main-content.visible {
+    opacity: 1;
+  }
 </style>
 </head>
 <body>
 
-  <!-- MODERN BOOTING ANIMÁCIÓ -->
-  <div class="loading-screen" id="loading-screen">
-    <div class="loading-text">Loading hylside...</div>
-    <div class="loading-bar-container">
-      <div class="loading-bar-fill" id="loading-bar-fill"></div>
+  <!-- LOADING SCREEN -->
+  <div id="loader-screen">
+    <canvas id="starfield"></canvas>
+    <div class="ambient-glow"></div>
+
+    <div class="glass-card" id="loader-card">
+        <div class="star-emblem">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+            </svg>
+        </div>
+
+        <div class="title">hylside</div>
+        <div class="tagline">Beyond the stars</div>
+
+        <div class="loading-area" id="loading-area">
+            <div class="status-row">
+                <span id="status-text">initializing...</span>
+                <span id="percent-text">0%</span>
+            </div>
+            <div class="track">
+                <div class="fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="enter-area" id="enter-area">
+            <div class="enter-btn" id="scramble-text">click to enter</div>
+            <div class="hint">press anywhere to continue</div>
+        </div>
     </div>
   </div>
 
-  <!-- KÉT HÁTTÉR VIDEÓ -->
-  <div class="video-container">
-    <video autoplay loop muted playsinline class="bg-video active" id="bg-video-1">
-      <source src="playboycarti.mp4" type="video/mp4">
-    </video>
-    <video loop muted playsinline class="bg-video" id="bg-video-2">
-      <source src="hatter2.mp4" type="video/mp4">
-    </video>
-  </div>
-  <div class="video-overlay"></div>
-
-  <!-- A KÁRTYA -->
-  <div class="card" id="tilt-card">
-    <div class="avatar-container">
-      <img src="macko.jpg" alt="hylside pfp" class="avatar-img base">
-      <img src="macko2.jpg" alt="hylside pfp hover" class="avatar-img hover-img">
+  <!-- FŐ TARTALOM -->
+  <div class="main-content" id="main-content">
+    <!-- HÁTTÉR VIDEÓK -->
+    <div class="video-container">
+      <video autoplay loop muted playsinline preload="auto" class="bg-video active" id="bg-video-1">
+        <source src="playboycarti.mp4" type="video/mp4">
+      </video>
+      <video loop muted playsinline class="bg-video" id="bg-video-2">
+        <source src="hatter2.mp4" type="video/mp4">
+      </video>
     </div>
-    
-    <h1>hylside</h1>
-    <p class="subtitle">Beyond the stars ⭐</p>
+    <div class="video-overlay"></div>
 
-    <div class="divider"></div>
-
-    <div class="links">
-      <a href="https://www.twitch.tv/hylside" target="_blank" class="link-btn">
-        <span class="icon">
-          <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
-        </span>
-        <span>Twitch</span>
-      </a>
-
-      <a href="https://www.instagram.com/ngahyside/" target="_blank" class="link-btn">
-        <span class="icon">
-          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-        </span>
-        <span>Instagram</span>
-      </a>
-    </div>
-
-    <div class="footer-container">
-      
-      <div class="status-row">
-        <div class="local-time">
-          <span id="clock">--:--:--</span>
-        </div>
-        <div class="weather-info">
-          <span class="city" id="city">Searching...</span>
-          <span class="temp" id="weather">--°C</span>
-          <span class="condition" id="condition"></span>
-        </div>
+    <!-- A KÁRTYA -->
+    <div class="card" id="tilt-card">
+      <div class="avatar-container">
+        <img src="macko.jpg" alt="hylside pfp" class="avatar-img base">
+        <img src="macko2.jpg" alt="hylside pfp hover" class="avatar-img hover-img">
       </div>
       
-      <div class="media-player">
-        <div class="progress-bar-container">
-          <div class="progress-fill" id="progress-fill"></div>
-          <div class="progress-thumb" id="progress-thumb"></div>
-        </div>
+      <h1>hylside</h1>
+      <p class="subtitle">Beyond the stars ⭐</p>
 
-        <div class="player-controls">
-          <div class="spacer"></div>
+      <div class="divider"></div>
 
-          <button class="play-btn" id="play-btn">
-            <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-          
-          <div class="volume-section">
-            <button class="mute-btn" id="mute-btn">
-              <svg id="volume-icon" viewBox="0 0 24 24">
-                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-              </svg>
-            </button>
-            <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="50">
+      <div class="links">
+        <a href="https://www.twitch.tv/hylside" target="_blank" class="link-btn">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+          </span>
+          <span>Twitch</span>
+        </a>
+
+        <a href="https://www.instagram.com/ngahyside/" target="_blank" class="link-btn">
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </span>
+          <span>Instagram</span>
+        </a>
+      </div>
+
+      <div class="footer-container">
+        
+        <div class="status-row-main">
+          <div class="local-time">
+            <span id="clock">--:--:--</span>
+          </div>
+          <div class="weather-info">
+            <span class="city" id="city">Budapest</span>
+            <span class="temp" id="weather">--°C</span>
+            <span class="condition" id="condition"></span>
           </div>
         </div>
+        
+        <div class="media-player">
+          <div class="progress-bar-container" id="player-bar">
+            <div class="progress-fill" id="player-fill"></div>
+            <div class="progress-thumb" id="progress-thumb"></div>
+          </div>
+
+          <div class="player-controls">
+            <div class="spacer"></div>
+
+            <button class="play-btn" id="play-btn" aria-label="Play / Pause">
+              <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            
+            <div class="volume-section">
+              <button class="mute-btn" id="mute-btn" aria-label="Mute">
+                <svg id="volume-icon" viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+              </button>
+              <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="50">
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">✦ premium links ✦</div>
       </div>
 
-      <div class="footer">✦ premium links ✦</div>
+      <div class="discord-widget" id="discord-widget">
+          <div class="discord-header">
+              <div class="discord-header-left">
+                  <svg class="discord-icon" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                  <span>Discord</span>
+              </div>
+              <a href="https://discord.com/users/939688591381135401" target="_blank" class="add-friend-btn">
+                  Add
+              </a>
+          </div>
+          <div class="discord-content" id="discord-content">
+              <div class="discord-loading">Loading...</div>
+          </div>
+      </div>
     </div>
 
-    <!-- DISCORD WIDGET -->
-    <div class="discord-widget" id="discord-widget">
-        <div class="discord-header">
-            <div class="discord-header-left">
-                <svg class="discord-icon" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-                <span>Discord</span>
-            </div>
-            <a href="https://discord.com/users/939688591381135401" target="_blank" class="add-friend-btn">
-                Add
-            </a>
-        </div>
-        <div class="discord-content" id="discord-content">
-            <div class="discord-loading">Loading...</div>
-        </div>
+    <div class="bg-toggle-wrapper">
+      <button class="bg-toggle-btn" id="bg-toggle" title="Toggle Background">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
+      </button>
+      <div class="bg-toggle-text">Toggle Background</div>
     </div>
-  </div>
-
-  <!-- HÁTTÉR VÁLTÓ GOMB -->
-  <div class="bg-toggle-wrapper">
-    <button class="bg-toggle-btn" id="bg-toggle" title="Toggle Background">
-      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
-    </button>
-    <div class="bg-toggle-text">Toggle Background</div>
   </div>
 
   <script>
-    // --- MODERN BOOTING ANIMÁCIÓ ---
-    window.addEventListener('load', () => {
-      const loadingScreen = document.getElementById('loading-screen');
-      const loadingBarFill = document.getElementById('loading-bar-fill');
-      
-      let progress = 0;
-      
-      const interval = setInterval(() => {
-        progress += Math.random() * 15; // Véletlenszerű növekedés
-        if (progress > 100) progress = 100;
-        
-        loadingBarFill.style.width = `${progress}%`;
-        
-        if (progress === 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            loadingScreen.classList.add('hidden');
-            // Kártya animáció elindítása
-            document.querySelector('.card').style.animation = 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards';
-          }, 400); // Kicsi szünet, hogy látszódjon a 100%
+    /* --- LOADING SCREEN LOGIKA --- */
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars = [];
+    let speed = 0.6;
+    let mouseX = 0, mouseY = 0;
+
+    function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const numStars = 180;
+    for (let i = 0; i < numStars; i++) {
+        stars.push({
+            x: (Math.random() - 0.5) * width * 2,
+            y: (Math.random() - 0.5) * height * 2,
+            z: Math.random() * width,
+            size: Math.random() * 1.5 + 0.5
+        });
+    }
+
+    window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX - width / 2) * 0.05;
+        mouseY = (e.clientY - height / 2) * 0.05;
+        const card = document.getElementById('loader-card');
+        if (!card) return; // a betöltőképernyő már eltűnt
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    });
+
+    function animateStars() {
+        ctx.clearRect(0, 0, width, height);
+        const cx = width / 2 - mouseX;
+        const cy = height / 2 - mouseY;
+
+        for (let star of stars) {
+            star.z -= speed;
+            if (star.z <= 1) {
+                star.z = width;
+                star.x = (Math.random() - 0.5) * width * 2;
+                star.y = (Math.random() - 0.5) * height * 2;
+            }
+
+            const k = 250 / star.z;
+            const px = star.x * k + cx;
+            const py = star.y * k + cy;
+
+            if (px >= 0 && px <= width && py >= 0 && py <= height) {
+                const alpha = (1 - star.z / width) * 0.85;
+                const radius = star.size * (1 - star.z / width) * 1.8;
+
+                ctx.beginPath();
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.arc(px, py, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (speed > 4) {
+                    const prevK = 250 / (star.z + speed * 2.5);
+                    const prevX = star.x * prevK + cx;
+                    const prevY = star.y * prevK + cy;
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.6})`;
+                    ctx.lineWidth = radius;
+                    ctx.moveTo(prevX, prevY);
+                    ctx.lineTo(px, py);
+                    ctx.stroke();
+                }
+            }
         }
-      }, 150);
+        requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    const progressFill = document.getElementById('progress-fill');
+    const percentText = document.getElementById('percent-text');
+    const statusText = document.getElementById('status-text');
+    const loadingArea = document.getElementById('loading-area');
+    const enterArea = document.getElementById('enter-area');
+    const loaderCard = document.getElementById('loader-card');
+    const loaderScreen = document.getElementById('loader-screen');
+    const mainContent = document.getElementById('main-content');
+
+    const messages = [
+        { pct: 0, text: "initializing..." },
+        { pct: 28, text: "loading assets..." },
+        { pct: 56, text: "syncing audio..." },
+        { pct: 84, text: "connecting..." },
+        { pct: 100, text: "ready" }
+    ];
+
+    let currentPct = 0;
+    const loadTimer = setInterval(() => {
+        currentPct += Math.floor(Math.random() * 6) + 2;
+        if (currentPct >= 100) {
+            currentPct = 100;
+            clearInterval(loadTimer);
+            onLoadComplete();
+        }
+
+        progressFill.style.width = currentPct + '%';
+        percentText.textContent = currentPct + '%';
+
+        for (let m of messages) {
+            if (currentPct >= m.pct) {
+                statusText.textContent = m.text;
+            }
+        }
+    }, 40);
+
+    function scrambleText(element, finalString) {
+        const chars = '!<>-_\\/[]{}—=+*^?#________';
+        let iteration = 0;
+        const interval = setInterval(() => {
+            element.innerText = finalString
+                .split('')
+                .map((letter, index) => {
+                    if (letter === ' ') return ' ';
+                    if (index < iteration) return finalString[index];
+                    return chars[Math.floor(Math.random() * chars.length)];
+                })
+                .join('');
+
+            if (iteration >= finalString.length) clearInterval(interval);
+            iteration += 1 / 2;
+        }, 25);
+    }
+
+    function onLoadComplete() {
+        setTimeout(() => {
+            loadingArea.style.opacity = '0';
+            loadingArea.style.transform = 'translateY(-6px)';
+
+            setTimeout(() => {
+                loadingArea.style.display = 'none';
+                enterArea.classList.add('show');
+                loaderCard.classList.add('ready');
+                
+                const scrambleEl = document.getElementById('scramble-text');
+                scrambleText(scrambleEl, 'click to enter');
+
+                loaderScreen.style.cursor = 'pointer';
+                loaderScreen.addEventListener('click', triggerEnter, { once: true });
+            }, 350);
+        }, 250);
+    }
+
+    function triggerEnter() {
+        startMusic(); // a kattintás miatt a böngésző itt már engedi a hangot
+
+        const warpInterval = setInterval(() => {
+            speed += 2.5;
+        }, 20);
+
+        setTimeout(() => {
+            loaderScreen.classList.add('warp-out');
+            mainContent.classList.add('visible');
+            
+            setTimeout(() => {
+                clearInterval(warpInterval);
+                loaderScreen.remove();
+            }, 950);
+        }, 220);
+    }
+
+    /* --- 3D DÖNTÉS ÉS EGÉR-KÖVETŐ FÉNY A FŐ KÁRTYÁN --- */
+    const mainCard = document.getElementById('tilt-card');
+
+    mainCard.addEventListener('mousemove', (e) => {
+      const rect = mainCard.getBoundingClientRect();
+      mainCard.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      mainCard.style.setProperty('--my', `${e.clientY - rect.top}px`);
+
+      // nincs scale és translateZ, mert azoktól lett pixeles a szöveg
+      const rotateX = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
+      const rotateY = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
+      mainCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
     });
 
-    // --- 3D TILT EFFEKT ---
-    const card = document.getElementById('tilt-card');
-    
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      
-      const rotateX = ((y - centerY) / centerY) * -10; 
-      const rotateY = ((x - centerX) / centerX) * 10;
-      
-      card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+    mainCard.addEventListener('mouseleave', () => {
+      mainCard.style.transform = '';
     });
 
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'rotateX(0) rotateY(0) scale(1)';
-    });
-
-    // --- IDŐ ---
+    /* --- IDŐ --- */
     function updateClock() {
       const now = new Date();
       const hours = String(now.getHours()).padStart(2, '0');
@@ -522,7 +852,7 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // --- IDŐJÁRÁS ÉS HELYZET ---
+    /* --- IDŐJÁRÁS --- */
     function getWeatherCondition(code) {
       if (code === 0) return "Clear";
       if (code === 1 || code === 2 || code === 3) return "Cloudy";
@@ -535,51 +865,80 @@
       return "Unknown";
     }
 
-    async function fetchWeatherAndCity(lat, lon) {
+    // Alapértelmezett hely, ha semmi más nem sikerül
+    let place = { lat: 47.4979, lon: 19.0402, city: 'Budapest' };
+    let hasGps = false;
+
+    async function getJSON(url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
       try {
-        const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
-        const weatherData = await weatherRes.json();
-        const temp = Math.round(weatherData.current_weather.temperature);
-        const weatherCode = weatherData.current_weather.weathercode;
-        
-        document.getElementById('weather').textContent = `${temp}°C`;
-        document.getElementById('condition').textContent = `· ${getWeatherCondition(weatherCode)}`;
-
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`);
-        const geoData = await geoRes.json();
-        
-        const city = geoData.address.city || geoData.address.town || geoData.address.village || geoData.address.county || "Unknown location";
-        document.getElementById('city').textContent = city;
-
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        document.getElementById('city').textContent = "Error";
-        document.getElementById('weather').textContent = "--°C";
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    window.addEventListener('load', () => {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
-            fetchWeatherAndCity(lat, lon);
-          },
-          (error) => {
-            console.warn("Geolocation denied. Falling back to Budapest.");
-            document.getElementById('city').textContent = "Budapest";
-            fetchWeatherAndCity(47.4979, 19.0402);
-          }
-        );
-      } else {
-        document.getElementById('city').textContent = "Budapest";
-        fetchWeatherAndCity(47.4979, 19.0402);
+    async function updateWeather() {
+      const { lat, lon, city } = place;
+      document.getElementById('city').textContent = city;
+      try {
+        const data = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code`);
+        if (lat !== place.lat || lon !== place.lon) return; // közben pontosabb hely érkezett
+        document.getElementById('weather').textContent = `${Math.round(data.current.temperature_2m)}°C`;
+        document.getElementById('condition').textContent = `· ${getWeatherCondition(data.current.weather_code)}`;
+      } catch (error) {
+        console.error('Weather error:', error);
+        document.getElementById('weather').textContent = '--°C';
+        document.getElementById('condition').textContent = '';
       }
-    });
+    }
 
-    // --- DISCORD WIDGET (LANYARD) ---
+    // 1. IP alapján (nem kér engedélyt, azonnal működik)
+    async function locateByIp() {
+      try {
+        const data = await getJSON('https://get.geojs.io/v1/ip/geo.json');
+        const lat = Number(data.latitude), lon = Number(data.longitude);
+        if (!hasGps && data.city && Number.isFinite(lat) && Number.isFinite(lon)) {
+          place = { lat, lon, city: data.city };
+        }
+      } catch (error) {
+        console.warn('IP location failed:', error);
+      }
+      updateWeather();
+    }
+
+    // 2. Pontosítás GPS-szel, ha a látogató engedélyezi
+    function locateByGps() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+        hasGps = true;
+        const lat = coords.latitude, lon = coords.longitude;
+        let city = place.city;
+        try {
+          const geo = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+          city = geo.city || geo.locality || geo.principalSubdivision || city;
+        } catch (error) {
+          console.warn('Reverse geocoding failed:', error);
+        }
+        place = { lat, lon, city };
+        updateWeather();
+      }, (error) => console.warn('Geolocation unavailable:', error.message), { timeout: 8000, maximumAge: 600000 });
+    }
+
+    updateWeather();
+    locateByIp();
+    locateByGps();
+    setInterval(updateWeather, 10 * 60 * 1000);
+
+    /* --- DISCORD WIDGET (LANYARD) --- */
     const DISCORD_USER_ID = '939688591381135401';
+
+    function escapeHTML(text) {
+        return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
     async function fetchDiscordStatus() {
         try {
@@ -626,8 +985,8 @@
                     <div class="discord-status-dot" style="background-color:${statusColors[status] || '#80848E'}; box-shadow: 0 0 8px ${statusColors[status] || '#80848E'};"></div>
                 </div>
                 <div class="discord-info">
-                    <span class="discord-username">${user.global_name || user.username}</span>
-                    <span class="discord-activity">${activityText}</span>
+                    <span class="discord-username">${escapeHTML(user.global_name || user.username)}</span>
+                    <span class="discord-activity">${escapeHTML(activityText)}</span>
                 </div>
             `;
         } catch (e) {
@@ -639,128 +998,124 @@
     window.addEventListener('load', fetchDiscordStatus);
     setInterval(fetchDiscordStatus, 30000);
 
-    // --- ZENELEJÁTSZÓ ÉS HÁTTÉR VÁLTÓ LOGIKA ---
+    /* --- ZENELEJÁTSZÓ ÉS HÁTTÉR VÁLTÓ LOGIKA --- */
     const video1 = document.getElementById('bg-video-1');
     const video2 = document.getElementById('bg-video-2');
     const bgToggle = document.getElementById('bg-toggle');
-    
-    let activeVideo = video1;
-    let isMuted = true; 
-    let previousVolume = 0.5;
-
-    video1.volume = 0.5;
-    video2.volume = 0.5;
-
     const playBtn = document.getElementById('play-btn');
     const playIcon = document.getElementById('play-icon');
-    const progressFill = document.getElementById('progress-fill');
+    const playerBar = document.getElementById('player-bar');
+    const playerFill = document.getElementById('player-fill');
     const progressThumb = document.getElementById('progress-thumb');
     const muteBtn = document.getElementById('mute-btn');
     const volumeSlider = document.getElementById('volume-slider');
     const volumeIcon = document.getElementById('volume-icon');
 
-    bgToggle.addEventListener('click', () => {
-      if (activeVideo === video1) {
-        activeVideo = video2;
-        video1.classList.remove('active');
-        video2.classList.add('active');
-        video2.play(); 
-        video2.muted = video1.muted;
-        video2.volume = video1.volume;
-        video1.pause(); 
-      } else {
-        activeVideo = video1;
-        video2.classList.remove('active');
-        video1.classList.add('active');
-        video1.play();
-        video1.muted = video2.muted;
-        video1.volume = video2.volume;
-        video2.pause();
-      }
-    });
+    const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+    const ICON_PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+    const ICON_SOUND = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+    const ICON_MUTED = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
 
-    playBtn.addEventListener('click', () => {
-      if (activeVideo.muted) {
-        activeVideo.muted = false;
-        isMuted = false;
-        muteBtn.classList.remove('is-muted');
-        updateMuteIcon(false);
-        playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; 
-      } else {
-        activeVideo.muted = true;
-        isMuted = true;
-        muteBtn.classList.add('is-muted');
-        updateMuteIcon(true);
-        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; 
-      }
-    });
+    let activeVideo = video1;
+    let volume = 0.5;
+    let muted = false;
 
-    function updateProgress() {
-      if (activeVideo.duration) {
-        const percent = (activeVideo.currentTime / activeVideo.duration) * 100;
-        progressFill.style.width = `${percent}%`;
-        progressThumb.style.left = `${percent}%`;
-      }
-      requestAnimationFrame(updateProgress);
+    // A gombok mindig a videó valódi állapotát mutatják
+    function renderPlayer() {
+      const playing = !activeVideo.paused;
+      playIcon.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      playBtn.classList.toggle('is-playing', playing);
+
+      const silent = muted || volume === 0;
+      volumeIcon.innerHTML = silent ? ICON_MUTED : ICON_SOUND;
+      volumeSlider.value = silent ? 0 : Math.round(volume * 100);
+      volumeSlider.style.setProperty('--vol', `${volumeSlider.value}%`);
     }
-    updateProgress();
 
-    volumeSlider.addEventListener('input', (e) => {
-      const vol = e.target.value / 100;
-      video1.volume = vol;
-      video2.volume = vol;
-      previousVolume = vol;
-      
-      e.target.style.background = `linear-gradient(90deg, #fff ${e.target.value}%, rgba(255,255,255,0.2) ${e.target.value}%)`;
+    function applySound() {
+      for (const video of [video1, video2]) {
+        video.volume = volume;
+        video.muted = muted || volume === 0 || video !== activeVideo;
+      }
+      renderPlayer();
+    }
 
-      if (vol === 0) {
-        video1.muted = true;
-        video2.muted = true;
-        isMuted = true;
-        muteBtn.classList.add('is-muted');
-        updateMuteIcon(true);
+    function playActive() {
+      const video = activeVideo;
+      return video.play().catch((error) => {
+        console.warn('Playback failed:', error.message);
+      }).finally(renderPlayer);
+    }
+
+    function startMusic() {
+      applySound();
+      playActive();
+    }
+
+    // PLAY / PAUSE: tényleg megállítja és elindítja
+    playBtn.addEventListener('click', () => {
+      if (activeVideo.paused) {
+        applySound();
+        playActive();
       } else {
-        video1.muted = false;
-        video2.muted = false;
-        isMuted = false;
-        muteBtn.classList.remove('is-muted');
-        updateMuteIcon(false);
+        activeVideo.pause();
       }
     });
 
     muteBtn.addEventListener('click', () => {
-      if (isMuted) {
-        isMuted = false;
-        video1.muted = false;
-        video2.muted = false;
-        video1.volume = previousVolume || 0.5;
-        video2.volume = previousVolume || 0.5;
-        volumeSlider.value = video1.volume * 100;
-        volumeSlider.style.background = `linear-gradient(90deg, #fff ${volumeSlider.value}%, rgba(255,255,255,0.2) ${volumeSlider.value}%)`;
-        muteBtn.classList.remove('is-muted');
-        updateMuteIcon(false);
-        playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; 
+      if (muted || volume === 0) {
+        muted = false;
+        if (volume === 0) volume = 0.5;
       } else {
-        isMuted = true;
-        video1.muted = true;
-        video2.muted = true;
-        volumeSlider.value = 0;
-        volumeSlider.style.background = `linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.2) 0%)`;
-        muteBtn.classList.add('is-muted');
-        updateMuteIcon(true);
-        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; 
+        muted = true;
       }
+      applySound();
     });
 
-    function updateMuteIcon(muted) {
-      if (muted) {
-        volumeIcon.innerHTML = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
-      } else {
-        volumeIcon.innerHTML = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
-      }
+    volumeSlider.addEventListener('input', () => {
+      volume = volumeSlider.value / 100;
+      muted = false;
+      applySound();
+    });
+
+    bgToggle.addEventListener('click', () => {
+      const wasPaused = activeVideo.paused;
+      activeVideo.pause();
+      activeVideo.classList.remove('active');
+      activeVideo = activeVideo === video1 ? video2 : video1;
+      activeVideo.classList.add('active');
+      applySound();
+      if (!wasPaused) playActive();
+    });
+
+    for (const video of [video1, video2]) {
+      video.addEventListener('play', renderPlayer);
+      video.addEventListener('pause', renderPlayer);
     }
 
-    volumeSlider.style.background = `linear-gradient(90deg, #fff 50%, rgba(255,255,255,0.2) 50%)`;
+    // Tekerés a csíkon kattintással / húzással
+    function seek(e) {
+      if (!Number.isFinite(activeVideo.duration)) return;
+      const rect = playerBar.getBoundingClientRect();
+      const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+      activeVideo.currentTime = ratio * activeVideo.duration;
+    }
+    playerBar.addEventListener('pointerdown', (e) => {
+      playerBar.setPointerCapture(e.pointerId);
+      seek(e);
+    });
+    playerBar.addEventListener('pointermove', (e) => {
+      if (playerBar.hasPointerCapture(e.pointerId)) seek(e);
+    });
+
+    function updateProgress() {
+      const percent = activeVideo.duration ? (activeVideo.currentTime / activeVideo.duration) * 100 : 0;
+      playerFill.style.width = `${percent}%`;
+      progressThumb.style.left = `${percent}%`;
+      requestAnimationFrame(updateProgress);
+    }
+    updateProgress();
+    renderPlayer();
   </script>
 </body>
 </html>
