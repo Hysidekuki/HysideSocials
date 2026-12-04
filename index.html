@@ -244,7 +244,7 @@
 
   #loader-card .welcome {
     margin-bottom: 34px; user-select: none; max-width: 100%;
-    transform: translate(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px)); transition: transform 0.35s ease-out;
+    transform: translate3d(calc(var(--px, 0) * 1px), calc(var(--py, 0) * 1px), 0); will-change: transform;
   }
   /* egy sorban: WELCOME TO (vékony) + MY SITE (vastag) */
   #loader-card .w-line {
@@ -333,13 +333,16 @@
     width: 100%; max-width: 380px;
     background: rgba(10, 10, 15, 0.5);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     border-radius: 24px; padding: 40px 32px 32px;
     text-align: center;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     position: relative; z-index: 1;
     opacity: 0;
-    transition: transform 0.1s ease-out, border-color 0.3s ease;
+    transition: border-color 0.3s ease;
+    will-change: transform;
+    transform-style: flat;
+    backface-visibility: hidden;
     cursor: var(--custom-cursor) !important; 
     margin-bottom: 24px;
   }
@@ -394,7 +397,7 @@
     padding: 16px 20px; border-radius: 12px; text-decoration: none; color: #fff;
     font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     cursor: var(--custom-cursor-pointer) !important;
   }
   
@@ -800,6 +803,90 @@
     0%   { opacity: 1; background-position: 140% 0; }
     100% { opacity: 0; background-position: -40% 0; }
   }
+
+
+  /* --- LOADER v6: új tipográfia, HUD keret, szegmentált töltősáv, ENTER felirat --- */
+  .hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; font-family: 'JetBrains Mono', monospace; }
+  .hud .c { position: absolute; width: 18px; height: 18px; border: 0 solid rgba(255,255,255,0.28); opacity: 0; animation: hudIn 1s ease 0.2s forwards; }
+  .hud .tl { top: 22px; left: 22px; border-top-width: 1px; border-left-width: 1px; }
+  .hud .tr { top: 22px; right: 22px; border-top-width: 1px; border-right-width: 1px; }
+  .hud .bl { bottom: 22px; left: 22px; border-bottom-width: 1px; border-left-width: 1px; }
+  .hud .br { bottom: 22px; right: 22px; border-bottom-width: 1px; border-right-width: 1px; }
+  .hud-l, .hud-r { position: absolute; top: 30px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.4); opacity: 0; animation: hudIn 1s ease 0.6s forwards; }
+  .hud-l { left: 52px; }
+  .hud-r { right: 52px; font-variant-numeric: tabular-nums; }
+  @keyframes hudIn { to { opacity: 1; } }
+
+  #loader-card .welcome { filter: drop-shadow(0 0 30px rgba(140,160,255,0.30)); }
+  #loader-card .w-line { display: flex; justify-content: center; align-items: center; gap: 0; font-size: inherit; line-height: 1; }
+  #loader-card .w-line.top { margin-bottom: 14px; }
+  #loader-card .w-grp { overflow: hidden; padding: 0.06em 0.04em; }
+  #loader-card .w-grp span { will-change: auto; }
+  #loader-card .w-small {
+    font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: clamp(11px, 1.4vw, 15px);
+    letter-spacing: 0.6em; padding-left: 0.6em; color: rgba(255,255,255,0.6);
+  }
+  #loader-card .w-big {
+    font-weight: 800; font-size: clamp(54px, 14vw, 180px); letter-spacing: -0.02em; line-height: 1;
+  }
+  #loader-card .w-big span {
+    background: linear-gradient(180deg, #fff 35%, #9eaeff 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  }
+  #loader-card .w-small span, #loader-card .w-big span {
+    opacity: 0; transform: translateY(110%);
+    animation: riseIn2 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(var(--i) * var(--step, 60ms) + var(--d, 0ms));
+  }
+  @keyframes riseIn2 { from { opacity: 0; transform: translateY(110%); } to { opacity: 1; transform: none; } }
+
+  #loader-card .w-rule { margin-bottom: 38px; }
+  #loader-card .w-sub {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.4em; color: rgba(255,255,255,0.45);
+    margin-bottom: 64px;
+  }
+  #loader-card .w-sub b { font-weight: 400; color: rgba(190,205,255,0.9); letter-spacing: 0; }
+
+  #loader-card .loading-area { width: min(420px, 80vw); }
+  #loader-card .status-row { align-items: baseline; margin-bottom: 14px; font-size: 10px; letter-spacing: 0.22em; color: rgba(255,255,255,0.45); }
+  #loader-card #percent-text { font-size: 22px; font-weight: 400; letter-spacing: 0.02em; text-align: right; min-width: 4ch; }
+  #loader-card .track {
+    height: 6px; overflow: hidden; border-radius: 0;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 7px);
+    filter: drop-shadow(0 0 6px rgba(160,180,255,0.55));
+  }
+  #loader-card .fill {
+    border-radius: 0; background: #fff; box-shadow: none;
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+            mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 7px);
+  }
+  #loader-card .fill::after { display: none; }
+
+  #loader-card .enter-btn {
+    position: relative; overflow: hidden; width: auto; border-radius: 0; box-shadow: none; animation: none;
+    background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.22);
+    padding: 12px 10px 12px calc(10px + 0.55em); font-size: 14px; font-weight: 300; letter-spacing: 0.55em; color: #fff;
+    transition: letter-spacing 0.5s cubic-bezier(0.16,1,0.3,1), padding 0.5s cubic-bezier(0.16,1,0.3,1), border-color 0.3s ease, text-shadow 0.3s ease;
+  }
+  #loader-card .enter-btn::after {
+    content: ''; position: absolute; left: 0; bottom: -1px; height: 1px; width: 40%;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+    transform: translateX(-100%); animation: lineRun 2.6s ease-in-out infinite;
+  }
+  @keyframes lineRun { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  #loader-card.ready:hover .enter-btn { letter-spacing: 0.7em; padding-left: calc(10px + 0.7em); border-color: rgba(255,255,255,0.5); text-shadow: 0 0 18px rgba(170,190,255,0.8); background: none; box-shadow: none; }
+  #loader-card .hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; margin-top: 18px; }
+
+  @media (max-width: 520px) {
+    .hud-l, .hud-r { top: 28px; font-size: 9px; letter-spacing: 0.2em; }
+    .hud-l { left: 46px; } .hud-r { right: 46px; }
+    #loader-card .w-small { letter-spacing: 0.4em; padding-left: 0.4em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hud .c, .hud-l, .hud-r { animation: none !important; opacity: 1; }
+    #loader-card .w-small span, #loader-card .w-big span { animation: none !important; opacity: 1; transform: none; }
+    #loader-card .enter-btn::after { animation: none !important; display: none; }
+  }
 </style>
 </head>
 <body>
@@ -808,17 +895,24 @@
   <div id="loader-screen">
     <canvas id="starfield"></canvas>
     <div class="ambient-glow"></div>
+    <div class="hud" aria-hidden="true">
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+        <span class="hud-l">hyside</span>
+        <span class="hud-r" id="hud-clock">--:--:--</span>
+    </div>
 
     <div class="glass-card" id="loader-card">
         <div class="w-orb"></div>
         <div class="w-rule"></div>
         <div class="welcome" role="heading" aria-label="Welcome to my site">
-            <div class="w-line">
-                <span class="w-grp w-small" data-text="WELCOME TO" data-d="650" data-step="55"></span>
-                <span class="w-grp w-big" data-text="MY SITE" data-d="1250" data-step="85"></span>
+            <div class="w-line top">
+                <span class="w-grp w-small" data-text="WELCOME TO" data-d="500" data-step="45"></span>
+            </div>
+            <div class="w-line main">
+                <span class="w-grp w-big" data-text="MY SITE" data-d="900" data-step="70"></span>
             </div>
         </div>
-        <div class="w-sub">hylside <i></i> Beyond the stars ⭐</div>
+        <div class="w-sub">hylside <i></i> Beyond the stars <b>✦</b></div>
 
         <div class="loading-area" id="loading-area">
             <div class="status-row">
@@ -1059,8 +1153,12 @@
     let mouseX = 0, mouseY = 0;
 
     function resizeCanvas() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
@@ -1170,12 +1268,28 @@
                 grp.appendChild(sp);
             });
         });
+        const hc = document.getElementById('hud-clock');
+        let clockIv;
+        const tickClock = () => {
+            if (!hc.isConnected) { clearInterval(clockIv); return; }
+            hc.textContent = new Date().toTimeString().slice(0, 8);
+        };
+        tickClock(); clockIv = setInterval(tickClock, 1000);
         const card = document.getElementById('loader-card');
+        let tpx = 0, tpy = 0, cpx = 0, cpy = 0, pRaf = null;
+        function parallaxLoop() {
+            if (!card.isConnected) { pRaf = null; return; }
+            cpx += (tpx - cpx) * 0.08; cpy += (tpy - cpy) * 0.08;
+            card.style.setProperty('--px', cpx.toFixed(2));
+            card.style.setProperty('--py', cpy.toFixed(2));
+            pRaf = (Math.abs(tpx - cpx) > 0.01 || Math.abs(tpy - cpy) > 0.01) ? requestAnimationFrame(parallaxLoop) : null;
+        }
         window.addEventListener('mousemove', (e) => {
             if (!card.isConnected) return;
-            card.style.setProperty('--px', ((e.clientX / innerWidth - 0.5) * 18).toFixed(1));
-            card.style.setProperty('--py', ((e.clientY / innerHeight - 0.5) * 12).toFixed(1));
-        });
+            tpx = (e.clientX / innerWidth - 0.5) * 18;
+            tpy = (e.clientY / innerHeight - 0.5) * 12;
+            if (!pRaf) pRaf = requestAnimationFrame(parallaxLoop);
+        }, { passive: true });
     })();
 
     const progressFill = document.getElementById('progress-fill');
@@ -1331,20 +1445,38 @@
     /* --- 3D DÖNTÉS ÉS EGÉR-KÖVETŐ FÉNY A FŐ KÁRTYÁN --- */
     const mainCard = document.getElementById('tilt-card');
 
+    const MAX_TILT = 8;            // fok (volt: 10)
+    let cardRect = null;
+    let tX = 0, tY = 0, cX = 0, cY = 0;   // target / current
+    let mx = 0, my = 0, rafId = null;
+
+    function tiltLoop() {
+      cX += (tX - cX) * 0.12;
+      cY += (tY - cY) * 0.12;
+      mainCard.style.transform = `perspective(1000px) rotateX(${cX.toFixed(2)}deg) rotateY(${cY.toFixed(2)}deg)`;
+      mainCard.style.setProperty('--mx', mx + 'px');
+      mainCard.style.setProperty('--my', my + 'px');
+      if (Math.abs(tX - cX) < 0.01 && Math.abs(tY - cY) < 0.01) {
+        rafId = null;
+        if (tX === 0 && tY === 0) mainCard.style.transform = '';
+        return;
+      }
+      rafId = requestAnimationFrame(tiltLoop);
+    }
+    function kick() { if (!rafId) rafId = requestAnimationFrame(tiltLoop); }
+
+    mainCard.addEventListener('mouseenter', () => { cardRect = mainCard.getBoundingClientRect(); });
     mainCard.addEventListener('mousemove', (e) => {
-      const rect = mainCard.getBoundingClientRect();
-      mainCard.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      mainCard.style.setProperty('--my', `${e.clientY - rect.top}px`);
-
-      // nincs scale és translateZ, mert azoktól lett pixeles a szöveg
-      const rotateX = ((e.clientY - rect.top) / rect.height - 0.5) * -20;
-      const rotateY = ((e.clientX - rect.left) / rect.width - 0.5) * 20;
-      mainCard.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    });
-
-    mainCard.addEventListener('mouseleave', () => {
-      mainCard.style.transform = '';
-    });
+      if (!cardRect) cardRect = mainCard.getBoundingClientRect();
+      const x = e.clientX - cardRect.left, y = e.clientY - cardRect.top;
+      mx = x; my = y;
+      tX = (y / cardRect.height - 0.5) * -2 * MAX_TILT;
+      tY = (x / cardRect.width - 0.5) * 2 * MAX_TILT;
+      kick();
+    }, { passive: true });
+    mainCard.addEventListener('mouseleave', () => { tX = 0; tY = 0; cardRect = null; kick(); });
+    window.addEventListener('scroll', () => { cardRect = null; }, { passive: true });
+    window.addEventListener('resize', () => { cardRect = null; });
 
     /* --- IDŐ --- */
     function updateClock() {
